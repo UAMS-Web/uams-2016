@@ -54,7 +54,7 @@ A list of contacts for a group or department. Add a row per person with **Add It
 
 ## UAMS Intro Text
 
-A block of introduction text, the widget form of the [`[intro]` shortcode](https://github.com/UAMS-Web/uams-2016/wiki/Shortcodes#intro).
+A block of introduction text in a larger type, the widget form of the [`[intro]` shortcode](https://github.com/UAMS-Web/uams-2016/wiki/Shortcodes#intro).
 
 | Option | Default | Effect |
 | --- | --- | --- |

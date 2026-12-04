@@ -63,7 +63,7 @@ describe('UAMS_Intro_Text', function (): void {
         expect($shortcodes->getArrayCopy())->toBe([['intro', [$widget, 'intro_shortcode']]])
             ->and($widget->id_base)->toBe('uams-intro-text')
             ->and($widget->name)->toBe('UAMS Intro Text')
-            ->and($widget->widget_options)->toBe(['description' => 'Italicized block of intro text.', 'classname' => 'uams-intro-text']);
+            ->and($widget->widget_options)->toBe(['description' => 'Block of intro text in a larger type.', 'classname' => 'uams-intro-text']);
     });
 
     it('prints the intro text between the widget wrappers', function (array $args, string $expected): void {

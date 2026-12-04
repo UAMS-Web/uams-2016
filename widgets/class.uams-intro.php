@@ -12,7 +12,7 @@ class UAMS_Intro_Text extends WP_Widget
 
     const TITLE = 'UAMS Intro Text';
 
-    const DESCRIPTION = 'Italicized block of intro text.';
+    const DESCRIPTION = 'Block of intro text in a larger type.';
 
     public function __construct()
     {
