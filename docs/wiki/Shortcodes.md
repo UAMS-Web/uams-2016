@@ -140,7 +140,7 @@ Embeds a Google Calendar with the `[googleapps]` shortcode. **For a user who may
 
 ## iFrame
 
-Embeds an iframe without giving the editor permission to post raw HTML. The address is checked against a list of allowed domains kept in the theme ([`get_iframe_domains()` in `setup/class.uams-iframes.php`](https://github.com/UAMS-Web/uams-2016/blob/master/setup/class.uams-iframes.php)). **The host must match an entry exactly**, so a subdomain of an allowed domain is refused unless it is listed itself. An address that is refused, or is not `http` or `https`, shows nothing. An address with no host, such as a path on the same site, is not checked against the list.
+Embeds an iframe without giving the editor permission to post raw HTML. The address is checked against a list of allowed domains kept in the theme ([`get_iframe_domains()` in `setup/class.uams-iframes.php`](https://github.com/UAMS-Web/uams-2016/blob/master/setup/class.uams-iframes.php)). **The host must match an entry exactly**, so a subdomain of an allowed domain is refused unless it is listed itself. An address that is refused, or is not `http` or `https`, shows nothing. **An address needs a listed host**: one with no host, such as a path or a query on the same site (`/page`, `?x=1`), is refused and shows nothing.
 
 | Attribute | Default | Effect |
 | --- | --- | --- |
