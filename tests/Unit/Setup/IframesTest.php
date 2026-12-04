@@ -24,13 +24,13 @@ beforeEach(function (): void {
 
         return array_merge($pairs, (array) $atts);
     });
-    // esc_url() returns an empty string for a URL whose protocol is not allowed.
+    // esc_url() keeps a relative URL starting with /, ? or #, and returns an empty string for a URL whose protocol is not allowed.
     when('esc_url')->alias(static function (string $url, ?array $protocols = null): string {
         // The value is untyped here (WordPress data or a mixed array), and the code handles it as before.
         // @phpstan-ignore offsetAccess.nonOffsetAccessible
         $GLOBALS['uams_test_iframe_protocols'][] = $protocols;
 
-        return preg_match('#^https?:#', $url) === 1 ? $url : '';
+        return preg_match('#^(https?:|[/?\#])#', $url) === 1 ? $url : '';
     });
     $GLOBALS['uams_test_iframe_protocols'] = [];
     $_GET = [];
@@ -101,11 +101,13 @@ describe('add_iframe', function (): void {
         expect($html)->toBe('<iframe src="https://vimeo.com/1" width="A{300}" height="A{200}" style="border:0"></iframe>');
     });
 
-    it('renders a source without a host', function (): void {
-        $html = (new UAMS_Iframes)->add_iframe(['src' => 'http:page']);
-
-        expect($html)->toBe('<iframe src="http:page" width="A{600}" height="A{400}" style="border:0"></iframe>');
-    });
+    it('renders nothing for a source without a host', function (string $src): void {
+        expect((new UAMS_Iframes)->add_iframe(['src' => $src]))->toBe('');
+    })->with([
+        'a path' => ['/page'],
+        'a query' => ['?x=1'],
+        'a scheme with no host' => ['http:page'],
+    ]);
 
     it('decodes the entities in the source', function (): void {
         $html = (new UAMS_Iframes)->add_iframe(['src' => 'https://www.uams.edu/p?a=1&amp;b=2']);

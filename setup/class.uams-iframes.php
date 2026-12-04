@@ -37,7 +37,8 @@ class UAMS_Iframes
         }
 
         $parsed = parse_url($params['src']);
-        if (isset($parsed['host']) && ! in_array($parsed['host'], $this->ALLOWED_IFRAMES, true)) {
+        // A source with no host (a path or a query on the same site) is refused like an unlisted host.
+        if (! isset($parsed['host']) || ! in_array($parsed['host'], $this->ALLOWED_IFRAMES, true)) {
             return '';
         }
 
