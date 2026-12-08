@@ -31,9 +31,9 @@ Every entry heading is `## YYYY-MM-DD`, a space, and a short title. Leave exactl
 
 **Decision.** `[iframe]` refuses a source with no host; the unloaded "Documentation and FAQs" dashboard widget is deleted; `[button]` drops the `go` type; the UAMS Intro Text widget description is corrected and the block stays as it is; `[googleapps]` drops its `domain` attribute.
 
-**Why.** Each behavior contradicted its own name or description, and in two cases (`domain`, a iframe source with no host) the mismatch let an editor value influence the iframe host.
+**Why.** Each behavior contradicted its own name or description, and in two cases (`domain`, an iframe source with no host) the mismatch let an editor value influence the iframe host.
 
-**Rejected.** Allowing iframe source with no hosts, or limiting them to same-site paths; loading the widget with rewritten content; styling `.btn-go`; italicizing the intro (it would change every live block and `.lead`); using `domain` in the host (it needs its own host allow-list).
+**Rejected.** Allowing iframe sources with no host, or limiting them to same-site paths; loading the widget with rewritten content; styling `.btn-go`; italicizing the intro (it would change every live block and `.lead`); using `domain` in the host (it needs its own host allow-list).
 
 **Companion.** #192 holds the full reasoning; the builds are #199, #200, #201, #202 and #203.
 
