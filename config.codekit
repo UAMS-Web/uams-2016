@@ -5312,15 +5312,6 @@
 		"outputPathIsOutsideProject": 0,
 		"outputPathIsSetByUser": 0
 		},
-	"\/setup\/class.uams-documentation-dashboard-widget.php": {
-		"fileType": 8192,
-		"ignore": 0,
-		"ignoreWasSetByUser": 0,
-		"inputAbbreviatedPath": "\/setup\/class.uams-documentation-dashboard-widget.php",
-		"outputAbbreviatedPath": "No Output Path",
-		"outputPathIsOutsideProject": 0,
-		"outputPathIsSetByUser": 0
-		},
 	"\/setup\/class.uams-dropdowns.php": {
 		"fileType": 8192,
 		"ignore": 0,
