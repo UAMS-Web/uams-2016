@@ -40,3 +40,4 @@
 /setup -export-ignore
 /templates -export-ignore
 /widgets -export-ignore
+docs/DECISIONS.md merge=union
