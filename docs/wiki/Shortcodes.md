@@ -76,7 +76,7 @@ A branded call-to-action button. The enclosed text is the button's label.
 | --- | --- | --- |
 | `url` | `#` | Where the button links to. |
 | `color` | none | `red`, `blue`, `green`, `yellow`, `gray` or `grey`. |
-| `type` | none | The icon: `plus`, `go`, `external` or `play`. Any other value is ignored. Without a type the button shows the default arrow; `go` has no style of its own, so it looks the same. |
+| `type` | none | The icon: `plus`, `external` or `play`. Any other value, `go` included, is ignored. Without a type the button shows the default arrow. |
 | `size` | none | `small` (or `sm`) or `large` (or `lg`). |
 | `small` | none | Any value makes the button small, the same as `size="small"`. |
 | `text` | empty | A label that replaces the enclosed text. |

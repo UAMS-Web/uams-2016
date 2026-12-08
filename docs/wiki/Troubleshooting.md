@@ -42,9 +42,9 @@ The page shows `required attribute "building" missing` or `Building "<code>" is 
 
 ## A button has no icon, or the wrong one
 
-**Cause:** `type` accepts only `plus`, `go`, `external` and `play`. Any other value, `pdf` included, is ignored and the button shows the default arrow.
+**Cause:** `type` accepts only `plus`, `external` and `play`. Any other value, `pdf` included, is ignored and the button shows the default arrow.
 
-**Fix:** use one of the four types, or leave `type` out.
+**Fix:** use one of the three types, or leave `type` out.
 
 ## An accordion section is open when it should be closed
 

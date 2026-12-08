@@ -11,7 +11,7 @@ class UAMS_Button
     /**
      * @var array<int, string>
      */
-    private static array $types = ['plus', 'go', 'external', 'play']; // @pest-mutate-ignore: RemoveArrayItem
+    private static array $types = ['plus', 'external', 'play']; // @pest-mutate-ignore: RemoveArrayItem
 
     public function __construct()
     {
