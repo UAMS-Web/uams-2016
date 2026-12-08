@@ -2,8 +2,6 @@
 
 <!-- cspell:ignore mediacredit UAMS -->
 
-Written against v1.3.0.8.
-
 - [A YouTube shortcode shows nothing](#a-youtube-shortcode-shows-nothing)
 - [An iframe shortcode shows nothing](#an-iframe-shortcode-shows-nothing)
 - [The map shortcode shows an error](#the-map-shortcode-shows-an-error)

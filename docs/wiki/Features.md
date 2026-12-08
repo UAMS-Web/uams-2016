@@ -2,8 +2,6 @@
 
 <!-- cspell:ignore Jetpack's mediacredit transparentgray transparentwhite uams zindex -->
 
-Written against v1.3.0.8.
-
 Features the theme adds to the WordPress dashboard, and the CSS helper classes it provides for content.
 
 ## Widget visibility

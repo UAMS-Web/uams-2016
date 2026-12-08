@@ -4,8 +4,6 @@
 
 This wiki is the documentation of the UAMS 2016 theme ("Back to the 5"): the reference for its widgets, shortcodes and features, and what to check when one of them does not work. The dashboard's **Documentation** page shows the same Widgets, Shortcodes and Features pages. Installing the theme and developing it are described in the [README](https://github.com/UAMS-Web/uams-2016/blob/master/README.md).
 
-Written against v1.3.0.8.
-
 ## Getting started
 
 - [Installation (README)](https://github.com/UAMS-Web/uams-2016/blob/master/README.md#quick-start): download the theme into `wp-content/themes` and activate it.
