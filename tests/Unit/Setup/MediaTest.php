@@ -104,6 +104,7 @@ describe('UAMS_Media_Credit', function (): void {
 
         expect(has_filter('mce_external_plugins', [$credit, 'add_media_credit_shortcode_to_tinymce']))->toBe(10)
             ->and(has_filter('image_send_to_editor', [$credit, 'mediacredit_tinymce_html']))->toBe(10)
+            ->and(has_filter('render_block', [$credit, 'add_credit_to_block_image']))->toBe(10)
             ->and(has_filter('attachment_fields_to_edit', [$credit, 'image_attachment_fields_to_edit']))->toBe(100)
             ->and(has_filter('attachment_fields_to_save', [$credit, 'custom_image_attachment_fields_to_save']))->toBe(10);
     });
@@ -111,6 +112,7 @@ describe('UAMS_Media_Credit', function (): void {
     it('passes the right number of arguments to each filter', function (): void {
         $credit = new UAMS_Media_Credit;
         expectAdded('image_send_to_editor')->once()->with([$credit, 'mediacredit_tinymce_html'], 10, 7);
+        expectAdded('render_block')->once()->with([$credit, 'add_credit_to_block_image'], 10, 2);
         expectAdded('attachment_fields_to_edit')->once()->with([$credit, 'image_attachment_fields_to_edit'], 100, 2);
         expectAdded('attachment_fields_to_save')->once()->with([$credit, 'custom_image_attachment_fields_to_save'], 10, 2);
 
@@ -178,6 +180,66 @@ describe('UAMS_Media_Credit', function (): void {
 
             expect((new UAMS_Media_Credit)->mediacredit_tinymce_html('<img>', 5, '', 'T', 'left', 'u', 'full'))->toContain("style='width:0px'");
         })->with(['false' => [false], 'no width' => [['u']]]);
+    });
+
+    describe('add_credit_to_block_image', function (): void {
+        $figure = '<figure class="wp-block-image"><img src="a.jpg" class="wp-image-7"/></figure>';
+
+        it('adds the credit under an image block with no caption', function () use ($figure): void {
+            $asked = [];
+            when('get_post_meta')->alias(static function (int $id, string $key, bool $single) use (&$asked): string {
+                $asked[] = [$id, $key, $single];
+
+                return 'Jane';
+            });
+            when('esc_html')->alias(static fn (string $text): string => 'H{'.$text.'}');
+
+            $html = (new UAMS_Media_Credit)->add_credit_to_block_image($figure, ['blockName' => 'core/image', 'attrs' => ['id' => 7]]);
+
+            expect($html)->toBe('<figure class="wp-block-image"><img src="a.jpg" class="wp-image-7"/><figcaption class="wp-element-caption wp-media-credit">Image by H{Jane}</figcaption></figure>')
+                ->and($asked)->toBe([[7, '_media_credit', true]]);
+        });
+
+        it('leaves an image that already shows a caption or a credit', function (string $markup): void {
+            when('get_post_meta')->justReturn('Jane');
+            when('esc_html')->returnArg();
+
+            expect((new UAMS_Media_Credit)->add_credit_to_block_image($markup, ['blockName' => 'core/image', 'attrs' => ['id' => 7]]))->toBe($markup);
+        })->with([
+            'a block caption' => ['<figure class="wp-block-image"><img/><figcaption>Text</figcaption></figure>'],
+            'a credit already shown' => ['<figure class="wp-block-image"><img/><p class="wp-media-credit">Image by Jane</p></figure>'],
+            'a credit shortcode' => ['<figure class="wp-block-image"><img/>[mediacredit id="7"]</figure>'],
+        ]);
+
+        it('leaves everything that is not an image block with a credit', function (array $block, mixed $credit, string $markup): void {
+            when('get_post_meta')->justReturn($credit);
+            when('esc_html')->returnArg();
+
+            // The block is an untyped dataset array here, and the code reads it as parsed block data.
+            // @phpstan-ignore argument.type
+            expect((new UAMS_Media_Credit)->add_credit_to_block_image($markup, $block))->toBe($markup);
+        })->with(function (): array {
+            $figure = '<figure class="wp-block-image"><img/></figure>';
+
+            return [
+                'another block' => [['blockName' => 'core/paragraph', 'attrs' => ['id' => 7]], 'Jane', $figure],
+                'no block name' => [['attrs' => ['id' => 7]], 'Jane', $figure],
+                'no attributes' => [['blockName' => 'core/image', 'attrs' => null], 'Jane', $figure],
+                'no attachment id' => [['blockName' => 'core/image', 'attrs' => []], 'Jane', $figure],
+                'a zero id' => [['blockName' => 'core/image', 'attrs' => ['id' => 0]], 'Jane', $figure],
+                'no credit' => [['blockName' => 'core/image', 'attrs' => ['id' => 7]], '', $figure],
+                'a credit that is not text' => [['blockName' => 'core/image', 'attrs' => ['id' => 7]], ['x'], $figure],
+                'no figure to add it to' => [['blockName' => 'core/image', 'attrs' => ['id' => 7]], 'Jane', '<img/>'],
+            ];
+        });
+
+        it('asks for no credit when the block has no attachment id', function (): void {
+            when('get_post_meta')->alias(static function (): never {
+                throw new RuntimeException('the credit was read');
+            });
+
+            expect((new UAMS_Media_Credit)->add_credit_to_block_image('<figure></figure>', ['blockName' => 'core/image', 'attrs' => []]))->toBe('<figure></figure>');
+        });
     });
 
     describe('mediacredit_html', function (): void {

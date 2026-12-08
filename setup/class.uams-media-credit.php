@@ -9,6 +9,7 @@ class UAMS_Media_Credit
     {
         add_filter('mce_external_plugins', [$this, 'add_media_credit_shortcode_to_tinymce']);
         add_filter('image_send_to_editor', [$this, 'mediacredit_tinymce_html'], 10, 7);
+        add_filter('render_block', [$this, 'add_credit_to_block_image'], 10, 2);
         add_shortcode('mediacredit', [$this, 'mediacredit_html']);
         add_filter('attachment_fields_to_edit', [$this, 'image_attachment_fields_to_edit'], 100, 2);
         add_filter('attachment_fields_to_save', [$this, 'custom_image_attachment_fields_to_save'], 10, 2);
@@ -60,6 +61,42 @@ class UAMS_Media_Credit
                 <dt class='mediacredit-dt'>{$html}</dt>
                 <dd class='wp-caption-dd'>".$credit_html.'</dd>
             </dl>' : $html;
+    }
+
+    /**
+     * Show the credit under an image block that has no caption of its own.
+     *
+     * The classic editor paths add the credit when the image is inserted or captioned. A block image has
+     * neither, so the credit is read from the attachment when the block renders. An image that already
+     * carries a caption or a credit is left as it is, so a credit shows once.
+     *
+     * @param  string  $content  The rendered block.
+     * @param  array<string, mixed>  $block  The parsed block.
+     */
+    public function add_credit_to_block_image($content, $block): string
+    {
+        $content = (string) $content;
+        $attrs = $block['attrs'] ?? null;
+
+        if (($block['blockName'] ?? null) !== 'core/image' || ! is_array($attrs)) {
+            return $content;
+        }
+
+        $id = $attrs['id'] ?? 0;
+        $id = is_int($id) ? $id : 0;
+
+        $credit = $id > 0 ? get_post_meta($id, '_media_credit', true) : '';
+        $end = strrpos($content, '</figure>');
+
+        if (! is_string($credit) || $credit === '' || $end === false) {
+            return $content;
+        }
+
+        if (str_contains($content, '<figcaption') || str_contains($content, 'wp-media-credit') || str_contains($content, '[mediacredit')) {
+            return $content;
+        }
+
+        return substr($content, 0, $end).'<figcaption class="wp-element-caption wp-media-credit">Image by '.esc_html($credit).'</figcaption>'.substr($content, $end);
     }
 
     /**
