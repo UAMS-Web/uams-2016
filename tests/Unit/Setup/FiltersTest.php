@@ -42,6 +42,7 @@ it('adds its filters', function (): void {
 
     expect(has_filter('italics', [$filters, 'italicize']))->toBe(10)
         ->and(has_filter('abbreviation', [$filters, 'abbreviate']))->toBe(10)
+        ->and(has_filter('use_widgets_block_editor', '__return_false'))->toBe(10)
         ->and(has_filter('widget_text', 'do_shortcode'))->toBe(10)
         ->and(has_filter('the_excerpt', 'do_shortcode'))->toBe(10)
         ->and(has_filter('body_class', [$filters, 'better_template_name_body_class']))->toBe(10)

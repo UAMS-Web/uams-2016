@@ -20,6 +20,10 @@ class UAMS_Filters
         add_filter('italics', [$this, 'italicize']);
         add_filter('abbreviation', [$this, 'abbreviate']);
 
+        // Keep the classic widget screen: the Visibility control is added only there, because the block
+        // widget editor renders a widget form through a REST request, where no hook for it is registered.
+        add_filter('use_widgets_block_editor', '__return_false');
+
         // Global filters
         add_filter('widget_text', 'do_shortcode');
         add_filter('the_excerpt', 'do_shortcode');
