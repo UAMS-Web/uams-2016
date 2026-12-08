@@ -2,8 +2,6 @@
 
 <!-- cspell:ignore Blogroll UAMS -->
 
-Written against v1.3.0.8.
-
 The theme registers the widgets below. Add them under *Appearance*, *Widgets*. The theme has one widget area, **Sidebar** ("Right column widgets"). Each widget also has a **Visibility** button that limits where it shows; see [Widget visibility](https://github.com/UAMS-Web/uams-2016/wiki/Features#widget-visibility).
 
 The theme uses the classic widget screen, not the block widget editor, because the **Visibility** button exists only on the classic screen. Widgets are edited in the same place and the same way as before; a block-type widget is edited in its own form there.

@@ -2,8 +2,6 @@
 
 <!-- cspell:ignore Blogroll custommenu googleapps multisite Hoffmann's tilebox titletag uams -->
 
-Written against v1.3.0.8.
-
 The theme registers these shortcodes for post and page content. Attribute values that are not listed as options are free text. Every URL in the examples is a placeholder.
 
 The bundled Advanced Custom Fields Pro also registers `[acf]` when no ACF plugin is active; it is described in the ACF documentation, not here.
