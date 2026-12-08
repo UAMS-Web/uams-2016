@@ -21,7 +21,6 @@ class UAMS_GoogleApps
         $params = shortcode_atts([
             'query' => '',
             'dir' => '',
-            'domain' => 'www',
             'width' => 620,
             'height' => 500,
             'app' => 'calendar',
@@ -94,7 +93,7 @@ class UAMS_GoogleApps
         $url = $match[3] ?? '';
 
         return sprintf(
-            '[googleapps domain="www" dir="calendar/embed" query="%s" width="%d" height="%d"]',
+            '[googleapps dir="calendar/embed" query="%s" width="%d" height="%d"]',
             esc_attr($url),
             (int) $width,
             $height

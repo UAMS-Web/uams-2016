@@ -133,7 +133,6 @@ Embeds a Google Calendar with the `[googleapps]` shortcode. **For a user who may
 | --- | --- | --- |
 | `dir` | empty | Must be `calendar/embed`, or nothing is shown. |
 | `query` | empty | The calendar's query string from the embed code. |
-| `domain` | `www` | Accepted but has no effect; the calendar is always loaded from `www.google.com`. |
 | `width` | `620` | Width in pixels. |
 | `height` | `500` | Height in pixels. |
 | `app` | `calendar` | Becomes the CSS class `googleapps-<app>` on the wrapper; the embed is always a calendar. |
