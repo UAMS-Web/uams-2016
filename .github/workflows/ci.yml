@@ -89,6 +89,22 @@ jobs:
       # Fails, naming the file and line, when a shipped PHP file uses syntax PHP 8.2 cannot parse.
       - run: php scripts/lint-floor.php
 
+  decision-log:
+    name: Decision log order
+    # Legs: Linux only. The check reads one Markdown file; the result does not depend on the platform.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      # Fails, naming the lines, when two entries of docs/DECISIONS.md are out of oldest-first order or an
+      # entry heading is not preceded by a blank line. Exits 2, not 0, when it reads no entries.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - run: node .claude/skills/decision-log/scripts/check-decision-log-order.mjs
+
   build:
     name: Grunt build
     # Legs: Linux only. The build reads source files and writes compiled assets; a broken build fails the same way on any platform.
@@ -132,7 +148,7 @@ jobs:
   # The one check a ruleset requires from this workflow. Keep `needs:` listing every other job in the file.
   ci:
     name: CI
-    needs: [checks, lint-floor, build, pest]
+    needs: [checks, lint-floor, decision-log, build, pest]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
