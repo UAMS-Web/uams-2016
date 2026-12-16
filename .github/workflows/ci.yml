@@ -65,7 +65,7 @@ permissions:
 jobs:
   checks:
     # Reported as `checks / <job> (ubuntu-latest)`. Pinned to tag v0.28.2.
-    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.30.0
+    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.30.1
     with:
       linux-only: true
       pest: false
