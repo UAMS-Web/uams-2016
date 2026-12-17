@@ -134,7 +134,6 @@ return RectorConfig::configure()
         // unused widgets are not ours to rewrite.
         __DIR__.'/setup/class-tgm-plugin-activation.php',
         __DIR__.'/setup/cuztom',
-        __DIR__.'/setup/_cuztom',
         __DIR__.'/widgets-unused',
         ...$neverRules,
         ...($isSweepProfile ? [] : $sweepOnlyRules),

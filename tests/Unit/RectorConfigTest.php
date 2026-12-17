@@ -112,11 +112,10 @@ describe('rector.php', function (): void {
 
         // The value is untyped here (WordPress data or a mixed array), and the code handles it as before.
         // @phpstan-ignore argument.type
-        expect(array_slice($skip, 0, 5))->toBe(array_map(static fn (string $path): string => $root.'/'.$path, [
+        expect(array_slice($skip, 0, 4))->toBe(array_map(static fn (string $path): string => $root.'/'.$path, [
             'tests/Integration/vendor',
             'setup/class-tgm-plugin-activation.php',
             'setup/cuztom',
-            'setup/_cuztom',
             'widgets-unused',
         ]));
     })->with(['gating', 'sweep']);
@@ -124,13 +123,13 @@ describe('rector.php', function (): void {
     it('holds back the judgment-call rules from the gating profile', function (): void {
         // The value is untyped here (WordPress data or a mixed array), and the code handles it as before.
         // @phpstan-ignore argument.type
-        expect(array_slice(rectorProfiles()['gating']['skip'], 5))->toBe(SWEEP_ONLY_RULES);
+        expect(array_slice(rectorProfiles()['gating']['skip'], 4))->toBe(SWEEP_ONLY_RULES);
     });
 
     it('enables every rule in the sweep profile', function (): void {
         // The value is untyped here (WordPress data or a mixed array), and the code handles it as before.
         // @phpstan-ignore argument.type
-        expect(array_slice(rectorProfiles()['sweep']['skip'], 5))->toBe([]);
+        expect(array_slice(rectorProfiles()['sweep']['skip'], 4))->toBe([]);
     });
 
     it('enables the prepared sets, then the PHP sets and polyfills', function (string $profile): void {

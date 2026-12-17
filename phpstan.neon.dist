@@ -101,7 +101,6 @@ parameters:
             # Vendored libraries: Cuztom, and TGM Plugin Activation 2.6.1.
             - setup/class-tgm-plugin-activation.php
             - setup/cuztom
-            - setup/_cuztom
 
     # Indexed for symbols but not analyzed. `php-stubs/wordpress-stubs` covers
     # core's runtime surface and stops there: `WP_UnitTestCase`, the factories
