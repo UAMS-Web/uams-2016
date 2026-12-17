@@ -1,4 +1,4 @@
-<!-- cspell:ignore googleapps mediacredit -->
+<!-- cspell:ignore cuztom googleapps mediacredit -->
 # Decision log
 
 The canonical record of why the project is the way it is: the reasoning and the rejected alternatives behind decisions that have closed. It guards against silently reopening a settled decision.
@@ -56,3 +56,13 @@ Every entry heading is `## YYYY-MM-DD`, a space, and a short title. Leave exactl
 **Rejected.** Inserting the credit into the caption at insert time (it bakes the credit into saved content); accepting manual credits (a missing credit fails silently).
 
 **Companion.** #220 holds the measurements and the comparison; the build is #225.
+
+## 2026-12-17 Vendored libraries under the WordPress security sniffs (#255)
+
+**Decision.** Cuztom (`setup/cuztom/`) stays inside the `phpcs` paths, and its findings are fixed or annotated. TGM Plugin Activation (`setup/class-tgm-plugin-activation.php`) and ACF Pro (`_includes/acf-pro/`) are excluded, each with its reason stated beside the exclusion. Whether to update or unbundle ACF Pro `5.9.9` is a separate question with its own ticket.
+
+**Why.** The theme changed all 38 of Cuztom's PHP files for PHP 8 (`88f4800`), so it is theme code and no upstream release will fix it. TGM Plugin Activation is identical to the upstream `2.6.1` release, the latest, so an edit here would only create a fork to maintain. ACF Pro is replaced as a whole when it is updated, so an edit here would be lost at the next update.
+
+**Rejected.** Keeping all three inside (530 more findings to fix or annotate, in code maintained elsewhere); excluding all three (Cuztom's 59 errors, in code the theme maintains, would go unreported).
+
+**Companion.** #255 holds the decision and the measurements behind it are on #248. The builds are #257 (Cuztom) and #256 (the ruleset and its exclusions); the ACF Pro question is #258.
