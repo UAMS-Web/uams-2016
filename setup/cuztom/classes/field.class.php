@@ -75,8 +75,6 @@ class Cuztom_Field
 	{
 		if ( $this->repeatable && $this->_supports_repeatable ) {
 			return $this->_repeatable_output( $value );
-		} elseif ( $this->ajax && $this->_supports_ajax ) {
-			return $this->_ajax_output( $value );
 		} else {
 			return $this->_output( $value );
 		}
@@ -104,13 +102,6 @@ class Cuztom_Field
 		return $output;
 	}
 
-	public function _ajax_output( $value )
-	{
-		$output  = $this->_output( $value );
-		$output .= '<a class="cuztom-ajax-save js-cuztom-ajax-save button-secondary" href="#">' . esc_html__( 'Save', 'cuztom' ) . '</a>';
-		return $output;
-	}
-
 	public function save( $object_id, $value )
 	{
 		$value = $this->save_value( $value );
@@ -129,28 +120,6 @@ class Cuztom_Field
 	public function save_value( $value )
 	{
 		return $value;
-	}
-
-	public function ajax_save()
-	{
-		if ( isset( $_POST['cuztom'] ) && is_array( $_POST['cuztom'] ) ) {
-			$object_id = isset( $_POST['cuztom']['object_id'] ) ? (int) $_POST['cuztom']['object_id'] : 0;
-			$field_id  = isset( $_POST['cuztom']['field_id'] ) ? sanitize_key( $_POST['cuztom']['field_id'] ) : '';
-			$value     = isset( $_POST['cuztom']['value'] ) ? $_POST['cuztom']['value'] : '';
-			$meta_type = isset( $_POST['cuztom']['meta_type'] ) ? sanitize_key( $_POST['cuztom']['meta_type'] ) : '';
-
-			if ( empty( $object_id ) || empty( $field_id ) ) {
-				wp_die();
-			}
-
-			if ( 'user' === $meta_type ) {
-				update_user_meta( $object_id, $field_id, $value );
-			} elseif ( 'post' === $meta_type ) {
-				update_post_meta( $object_id, $field_id, $value );
-			}
-		}
-
-		wp_die();
 	}
 
 	public function output_name( $overwrite = null )
