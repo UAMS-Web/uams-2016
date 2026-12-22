@@ -52,6 +52,7 @@ class Cuztom_Tab
 						echo '<ul class="js-cuztom-sortable cuztom-sortable">';
 					}
 
+					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Cuztom_Field::output() escapes every value in the markup it returns (esc_attr, esc_html, esc_url, esc_textarea, or core's own dropdowns and editor).
 					echo $field->output( $value, $post );
 
 					if ( ! empty( $field->repeatable ) && ! empty( $field->_supports_repeatable ) ) {
@@ -61,6 +62,7 @@ class Cuztom_Tab
 					echo '</td>';
 					echo '</tr>';
 				} else {
+					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Cuztom_Field::output() escapes every value in the markup it returns (esc_attr, esc_html, esc_url, esc_textarea, or core's own dropdowns and editor).
 					echo $field->output( $value, $post );
 				}
 			}
