@@ -186,12 +186,73 @@ final class CuztomSavePathsTest extends IntegrationTestCase
         $this->assertFalse(get_option('term_meta_'.self::TAXONOMY.'_'.$termId));
     }
 
+    /**
+     * @return array<string, array{0: string}>
+     */
+    public static function fieldTypes(): array
+    {
+        return ['text' => ['text'], 'color' => ['color'], 'hidden' => ['hidden'], 'textarea' => ['textarea'], 'file' => ['file']];
+    }
+
+    /**
+     * @dataProvider fieldTypes
+     */
+    public function test_a_field_escapes_markup_in_the_value_it_renders(string $type): void
+    {
+        register_post_type(self::POST_TYPE);
+        $box = new Cuztom_Meta_Box('book_info', 'Book info', self::POST_TYPE, [
+            ['name' => 'author', 'label' => 'Author', 'type' => $type],
+        ]);
+        $fields = $box->fields;
+        $this->assertIsArray($fields);
+        $field = $fields[$this->firstFieldId($box)] ?? null;
+        $this->assertInstanceOf(Cuztom_Field::class, $field);
+
+        $html = $field->output('"><script>alert(1)</script>');
+        $this->assertIsString($html);
+
+        $this->assertStringNotContainsString('<script>', $html);
+        $this->assertStringContainsString('&lt;script&gt;', $html);
+    }
+
+    public function test_term_meta_saves_when_wordpress_fires_the_edited_term_hook(): void
+    {
+        [, $fieldId] = $this->genreWithTermMeta();
+        $termId = $this->genre();
+
+        $this->post($fieldId, 'Mystery', 'cuztom_meta', ['taxonomy' => self::TAXONOMY]);
+        do_action('edited_'.self::TAXONOMY, $termId, $termId, []);
+
+        $this->assertSame([$fieldId => 'Mystery'], get_option('term_meta_'.self::TAXONOMY.'_'.$termId));
+    }
+
+    public function test_user_meta_saves_nothing_for_a_user_who_cannot_edit_that_user(): void
+    {
+        [$meta, $fieldId] = $this->profileWithUserMeta();
+        $target = $this->user('editor');
+        wp_set_current_user($this->user('subscriber'));
+
+        $this->post($fieldId, 'Room 1');
+        $meta->save_user($target);
+
+        $this->assertSame('', get_user_meta($target, $fieldId, true));
+    }
+
+    public function test_user_meta_keeps_a_backslash_in_a_saved_value(): void
+    {
+        [$meta, $fieldId] = $this->profileWithUserMeta();
+        $userId = $this->user('administrator');
+        wp_set_current_user($userId);
+
+        $this->post($fieldId, 'C:\\Temp\\notes');
+        $meta->save_user($userId);
+
+        $this->assertSame('C:\\Temp\\notes', get_user_meta($userId, $fieldId, true));
+    }
+
     public function test_user_meta_saves_with_its_nonce_and_not_without(): void
     {
-        $meta = new Cuztom_User_Meta('profile_extra', 'Profile extra', [], [
-            ['name' => 'office', 'label' => 'Office', 'type' => 'text'],
-        ]);
-        $fieldId = $this->firstFieldId($meta);
+        [$meta, $fieldId] = $this->profileWithUserMeta();
         $userId = $this->user('administrator');
         wp_set_current_user($userId);
 
@@ -234,6 +295,20 @@ final class CuztomSavePathsTest extends IntegrationTestCase
             ['name' => 'shelf', 'label' => 'Shelf', 'type' => 'text'],
         ]);
         wp_set_current_user($this->user('administrator'));
+
+        return [$meta, $this->firstFieldId($meta)];
+    }
+
+    /**
+     * User meta with one text field.
+     *
+     * @return array{0: Cuztom_User_Meta, 1: string}
+     */
+    private function profileWithUserMeta(): array
+    {
+        $meta = new Cuztom_User_Meta('profile_extra', 'Profile extra', [], [
+            ['name' => 'office', 'label' => 'Office', 'type' => 'text'],
+        ]);
 
         return [$meta, $this->firstFieldId($meta)];
     }
