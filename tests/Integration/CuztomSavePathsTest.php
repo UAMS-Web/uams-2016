@@ -215,6 +215,24 @@ final class CuztomSavePathsTest extends IntegrationTestCase
         $this->assertStringContainsString('&lt;script&gt;', $html);
     }
 
+    public function test_a_radios_field_reads_its_value_as_stored(): void
+    {
+        register_post_type(self::POST_TYPE);
+        $box = new Cuztom_Meta_Box('book_info', 'Book info', self::POST_TYPE, [
+            ['name' => 'format', 'label' => 'Format', 'type' => 'radios', 'options' => ['print' => 'Print', 'ebook' => 'Ebook']],
+        ]);
+        $fields = $box->fields;
+        $this->assertIsArray($fields);
+        $field = $fields[$this->firstFieldId($box)] ?? null;
+        $this->assertInstanceOf(Cuztom_Field::class, $field);
+
+        $checked = (static fn (mixed $html): int => is_string($html) ? substr_count($html, 'checked=') : -1);
+
+        $this->assertSame(1, $checked($field->output('ebook')));
+        $this->assertSame(1, $checked($field->output(['ebook'])));
+        $this->assertSame(0, $checked($field->output(serialize(['ebook']))));
+    }
+
     public function test_term_meta_saves_when_wordpress_fires_the_edited_term_hook(): void
     {
         [, $fieldId] = $this->genreWithTermMeta();
