@@ -67,7 +67,7 @@ class Cuztom_Meta_Box extends Cuztom_Meta
 			return;
 		}
 
-		if ( ! ( isset( $_POST['cuztom_nonce'] ) && wp_verify_nonce( $_POST['cuztom_nonce'], 'cuztom_meta' ) ) ) {
+		if ( ! ( isset( $_POST['cuztom_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['cuztom_nonce'] ) ), 'cuztom_meta' ) ) ) {
 			return;
 		}
 
@@ -81,7 +81,10 @@ class Cuztom_Meta_Box extends Cuztom_Meta
 			return;
 		}
 
+		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- update_post_meta() removes the slashes itself; removing them here too would strip backslashes from saved values.
+		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- stored as entered for a user who passed the nonce and edit checks; each field escapes the stored value when it renders it.
 		$values = ( isset( $_POST['cuztom'] ) && is_array( $_POST['cuztom'] ) ) ? $_POST['cuztom'] : array();
+		// phpcs:enable WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
 		if ( ! empty( $values ) ) {
 			parent::save( $post_id, $values );

@@ -43,6 +43,7 @@ class Cuztom_Term_Meta extends Cuztom_Meta
 
 	public function add_form_fields( $taxonomy )
 	{
+		wp_nonce_field( 'cuztom_meta', 'cuztom_nonce', false );
 		echo '<input type="hidden" name="cuztom[__activate]" />';
 
 		if ( ! empty( $this->data ) && is_array( $this->data ) ) {
@@ -52,6 +53,7 @@ class Cuztom_Term_Meta extends Cuztom_Meta
 				if ( ! ( $field instanceof Cuztom_Field_Hidden ) ) {
 					echo '<div class="form-field">';
 					echo '<label for="' . esc_attr( $id_name ) . '" class="cuztom_label">' . esc_html( $field->label ) . '</label>';
+					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Cuztom_Field::output() escapes every value in the markup it returns (esc_attr, esc_html, esc_url, esc_textarea, or core's own dropdowns and editor).
 					echo $field->output( $value );
 
 					if ( ! empty( $field->description ) ) {
@@ -59,6 +61,7 @@ class Cuztom_Term_Meta extends Cuztom_Meta
 					}
 					echo '</div>';
 				} else {
+					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Cuztom_Field::output() escapes every value in the markup it returns (esc_attr, esc_html, esc_url, esc_textarea, or core's own dropdowns and editor).
 					echo $field->output( $value );
 				}
 			}
@@ -70,6 +73,7 @@ class Cuztom_Term_Meta extends Cuztom_Meta
 		$value = function_exists( 'get_cuztom_term_meta' ) ? get_cuztom_term_meta( $term->term_id, $term->taxonomy ) : array();
 		$value = is_array( $value ) ? $value : array();
 
+		wp_nonce_field( 'cuztom_meta', 'cuztom_nonce', false );
 		echo '<input type="hidden" name="cuztom[__activate]" />';
 
 		if ( ! empty( $this->data ) && is_array( $this->data ) ) {
@@ -82,6 +86,7 @@ class Cuztom_Term_Meta extends Cuztom_Meta
 					echo '<label for="' . esc_attr( $id_name ) . '" class="cuztom_label">' . esc_html( $field->label ) . '</label>';
 					echo '</th>';
 					echo '<td class="cuztom-td">';
+					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Cuztom_Field::output() escapes every value in the markup it returns (esc_attr, esc_html, esc_url, esc_textarea, or core's own dropdowns and editor).
 					echo $field->output( $field_value );
 					if ( ! empty( $field->description ) ) {
 						echo '<p class="description cuztom-description">' . wp_kses_post( $field->description ) . '</p>';
@@ -89,6 +94,7 @@ class Cuztom_Term_Meta extends Cuztom_Meta
 					echo '</td>';
 					echo '</tr>';
 				} else {
+					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Cuztom_Field::output() escapes every value in the markup it returns (esc_attr, esc_html, esc_url, esc_textarea, or core's own dropdowns and editor).
 					echo $field->output( $field_value );
 				}
 			}
@@ -97,10 +103,19 @@ class Cuztom_Term_Meta extends Cuztom_Meta
 
 	public function save_term( $term_id )
 	{
+		if ( ! ( isset( $_POST['cuztom_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['cuztom_nonce'] ) ), 'cuztom_meta' ) ) ) {
+			return;
+		}
+
+		if ( ! current_user_can( 'edit_term', (int) $term_id ) ) {
+			return;
+		}
+
 		if ( ! empty( $this->data ) && isset( $_POST['cuztom'] ) && is_array( $_POST['cuztom'] ) ) {
-			$data     = array();
+			$data = array();
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each value passes through its field's save_value() below, and each field escapes the stored value when it renders it.
 			$values   = wp_unslash( $_POST['cuztom'] );
-			$taxonomy = isset( $_POST['taxonomy'] ) ? sanitize_key( $_POST['taxonomy'] ) : '';
+			$taxonomy = isset( $_POST['taxonomy'] ) ? sanitize_key( wp_unslash( $_POST['taxonomy'] ) ) : '';
 
 			if ( empty( $taxonomy ) ) {
 				$term = get_term( (int) $term_id );

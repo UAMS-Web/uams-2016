@@ -68,15 +68,18 @@ class Cuztom_Meta
 							echo sprintf( '+ %s', esc_html__( 'Add', 'cuztom' ) );
 							echo '</a>';
 							echo '<ul class="js-cuztom-sortable cuztom-sortable cuztom_repeatable_wrap">';
+							// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Cuztom_Field::output() escapes every value in the markup it returns (esc_attr, esc_html, esc_url, esc_textarea, or core's own dropdowns and editor).
 							echo $field->output( $value, $object );
 							echo '</ul>';
 						} else {
+							// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Cuztom_Field::output() escapes every value in the markup it returns (esc_attr, esc_html, esc_url, esc_textarea, or core's own dropdowns and editor).
 							echo $field->output( $value, $object );
 						}
 
 						echo '</td>';
 						echo '</tr>';
 					} else {
+						// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Cuztom_Field::output() escapes every value in the markup it returns (esc_attr, esc_html, esc_url, esc_textarea, or core's own dropdowns and editor).
 						echo $field->output( $value, $object );
 					}
 				}
@@ -90,6 +93,7 @@ class Cuztom_Meta
 
 	public function save( $object_id, $values )
 	{
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- the only callers, Cuztom_Meta_Box::save_post() and Cuztom_User_Meta::save_user(), verify cuztom_nonce before they call this.
 		if ( empty( $this->data ) || ! isset( $_POST['cuztom'] ) || ! is_array( $values ) ) {
 			return;
 		}
