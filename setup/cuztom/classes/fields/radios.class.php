@@ -26,8 +26,7 @@ class Cuztom_Field_Radios extends Cuztom_Field
 
 		$output .= '<div class="cuztom-checkboxes-wrap" ' . $this->output_data_attributes() . '>';
 		if ( is_array( $this->options ) ) {
-			$unserialized = maybe_unserialize( $value );
-			$val_array    = is_array( $unserialized ) ? $unserialized : array( $value );
+			$val_array = is_array( $value ) ? $value : array( $value );
 
 			foreach ( $this->options as $slug => $name ) {
 				$checked = ! empty( $value ) ? in_array( (string) $slug, array_map( 'strval', $val_array ), true ) : ( (string) $this->default_value === (string) $slug );

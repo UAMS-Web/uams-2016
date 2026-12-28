@@ -46,11 +46,18 @@ class Cuztom_User_Meta extends Cuztom_Meta
 
 	public function save_user( $user_id )
 	{
-		if ( ! ( isset( $_POST['cuztom_nonce'] ) && wp_verify_nonce( $_POST['cuztom_nonce'], 'cuztom_meta' ) ) ) {
+		if ( ! ( isset( $_POST['cuztom_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['cuztom_nonce'] ) ), 'cuztom_meta' ) ) ) {
 			return;
 		}
 
+		if ( ! current_user_can( 'edit_user', (int) $user_id ) ) {
+			return;
+		}
+
+		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- update_user_meta() removes the slashes itself; removing them here too would strip backslashes from saved values.
+		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- stored as entered for a user who passed the nonce and edit checks; each field escapes the stored value when it renders it.
 		$values = ( isset( $_POST['cuztom'] ) && is_array( $_POST['cuztom'] ) ) ? $_POST['cuztom'] : array();
+		// phpcs:enable WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
 		if ( ! empty( $values ) ) {
 			parent::save( $user_id, $values );

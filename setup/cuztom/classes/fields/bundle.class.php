@@ -58,9 +58,11 @@ class Cuztom_Bundle
 								echo sprintf( '+ %s', esc_html__( 'Add', 'cuztom' ) );
 								echo '</a>';
 								echo '<ul class="js-cuztom-sortable cuztom-sortable cuztom_repeatable_wrap">';
+								// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Cuztom_Field::output() escapes every value in the markup it returns (esc_attr, esc_html, esc_url, esc_textarea, or core's own dropdowns and editor).
 								echo $field->output( $value, $post );
 								echo '</ul>';
 							} else {
+								// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Cuztom_Field::output() escapes every value in the markup it returns (esc_attr, esc_html, esc_url, esc_textarea, or core's own dropdowns and editor).
 								echo $field->output( $value, $post );
 							}
 						} else {
@@ -70,6 +72,7 @@ class Cuztom_Bundle
 						echo '</td>';
 						echo '</tr>';
 					} else {
+						// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Cuztom_Field::output() escapes every value in the markup it returns (esc_attr, esc_html, esc_url, esc_textarea, or core's own dropdowns and editor).
 						echo $field->output( $value, $post );
 					}
 				}
@@ -109,9 +112,11 @@ class Cuztom_Bundle
 								echo sprintf( '+ %s', esc_html__( 'Add', 'cuztom' ) );
 								echo '</a>';
 								echo '<ul class="js-cuztom-sortable cuztom-sortable cuztom_repeatable_wrap">';
+								// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Cuztom_Field::output() escapes every value in the markup it returns (esc_attr, esc_html, esc_url, esc_textarea, or core's own dropdowns and editor).
 								echo $field->output( $value, $post );
 								echo '</ul>';
 							} else {
+								// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Cuztom_Field::output() escapes every value in the markup it returns (esc_attr, esc_html, esc_url, esc_textarea, or core's own dropdowns and editor).
 								echo $field->output( $value, $post );
 							}
 						} else {
@@ -121,6 +126,7 @@ class Cuztom_Bundle
 						echo '</td>';
 						echo '</tr>';
 					} else {
+						// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Cuztom_Field::output() escapes every value in the markup it returns (esc_attr, esc_html, esc_url, esc_textarea, or core's own dropdowns and editor).
 						echo $field->output( $value, $post );
 					}
 					$y++;
@@ -156,9 +162,11 @@ class Cuztom_Bundle
 							echo sprintf( '+ %s', esc_html__( 'Add', 'cuztom' ) );
 							echo '</a>';
 							echo '<ul class="js-cuztom-sortable cuztom-sortable cuztom_repeatable_wrap">';
+							// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Cuztom_Field::output() escapes every value in the markup it returns (esc_attr, esc_html, esc_url, esc_textarea, or core's own dropdowns and editor).
 							echo $field->output( $value, $post );
 							echo '</ul>';
 						} else {
+							// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Cuztom_Field::output() escapes every value in the markup it returns (esc_attr, esc_html, esc_url, esc_textarea, or core's own dropdowns and editor).
 							echo $field->output( $value, $post );
 						}
 					} else {
@@ -168,6 +176,7 @@ class Cuztom_Bundle
 					echo '</td>';
 					echo '</tr>';
 				} else {
+					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Cuztom_Field::output() escapes every value in the markup it returns (esc_attr, esc_html, esc_url, esc_textarea, or core's own dropdowns and editor).
 					echo $field->output( $value, $post );
 				}
 			}
