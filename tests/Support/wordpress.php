@@ -97,8 +97,8 @@ if (! class_exists('WP_Query')) {
         /** @var list<array<string, mixed>> */
         public $posts = [];
 
-        /** @var int How often have_posts() was true since the last the_post(). */
-        private $asked = 0;
+        /** How often have_posts() was true since the last the_post(). */
+        private int $asked = 0;
 
         /**
          * @param  array<string, mixed>  $args
