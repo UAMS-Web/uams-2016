@@ -19,8 +19,7 @@
         "assets",
         "docs",
         "widgets-unused",
-        "setup/cuztom",
-        "setup/_cuztom"
+        "setup/cuztom"
     ],
     "notPath": [
         "setup/class-tgm-plugin-activation.php"

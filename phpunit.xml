@@ -37,7 +37,6 @@
             <directory>./docs</directory>
             <directory>./widgets-unused</directory>
             <directory>./setup/cuztom</directory>
-            <directory>./setup/_cuztom</directory>
             <file>./setup/class-tgm-plugin-activation.php</file>
             <directory>./.agents</directory>
             <directory>./.claude</directory>
