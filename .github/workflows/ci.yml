@@ -2,7 +2,7 @@ name: CI
 
 # Calls the shared reusable workflow (`.claude/skills/code-quality/templates/ci-reusable.yml` in
 # UAMS-Web/uams-claude-skills, published as UAMS-Web/uams-ci-workflows) for the repository-wide
-# checks: composer validate, synced files and workflow copies, no-emoji, aggregate-needs, Pint,
+# checks: composer validate, synced files and workflow copies, no-emoji, no-em-dashes, aggregate-needs, Pint,
 # Rector, PHPStan, the `@pest-mutate-ignore` annotation check, and mutation testing. This
 # repository is public, so Actions minutes are free and no job is gated on RUN_REMOTE_CI.
 #
@@ -26,7 +26,7 @@ name: CI
 #   directories only, so a marker in a root-level file (`functions.php`, `header.php`) is not
 #   checked, and `.` would walk into `vendor/`.
 #
-# The shared workflow is pinned to a tag (v0.28.2), so it takes a change when this file does.
+# The shared workflow is pinned to a tag (v0.41.0), so it takes a change when this file does.
 #
 # The `CI` job at the end `needs:` every other job, runs `if: always()`, and fails unless every
 # needed job reports `success`. A ruleset requires `CI` (with `Attribution footer` and
@@ -64,8 +64,8 @@ permissions:
 
 jobs:
   checks:
-    # Reported as `checks / <job> (ubuntu-latest)`. Pinned to tag v0.28.2.
-    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.28.2
+    # Reported as `checks / <job> (ubuntu-latest)`. Pinned to tag v0.41.0.
+    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.41.0
     with:
       linux-only: true
       pest: false
