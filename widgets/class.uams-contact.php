@@ -120,6 +120,9 @@ class UAMS_Widget_Contact extends WP_Widget
                     // @phpstan-ignore cast.int
                     $position[$i] = (int) $new_instance['position'.$i];
                 } else {
+                    // Counting up instead never ends: the limit then stays ahead of the counter, so no test can finish.
+                    // owner: @joshdaugherty, review: 2027-06-30
+                    // @pest-mutate-ignore: PostDecrementToPostIncrement
                     $amount--;
                 }
             }
