@@ -59,6 +59,10 @@ describe('the shortcode', function (): void {
     it('renders nothing for another directory', function (string $dir): void {
         expect((new UAMS_GoogleApps)->uams_google_calendar_shortcode(['dir' => $dir]))->toBe('');
     })->with(['none' => [''], 'other' => ['maps/embed']]);
+
+    it('renders nothing when no directory is given', function (): void {
+        expect((new UAMS_GoogleApps)->uams_google_calendar_shortcode(['query' => 'src=a']))->toBe('');
+    });
 });
 
 describe('the pasted iframe', function (): void {
@@ -98,6 +102,19 @@ describe('the pasted iframe', function (): void {
 
         expect((new UAMS_GoogleApps)->uams_google_calendar_embed_to_shortcode($content))
             ->toBe('[googleapps dir="calendar/embed" query="A{src=abc&ctz=UTC}" width="630" height="450"]tail');
+    });
+
+    it('turns a calendar on a country domain into the shortcode', function (): void {
+        $content = '<iframe src="https://www.google.co.uk/calendar/embed?src=abc" width="500" height="350"></iframe>';
+
+        expect((new UAMS_GoogleApps)->uams_google_calendar_embed_to_shortcode($content))
+            ->toBe('[googleapps dir="calendar/embed" query="A{src=abc}" width="500" height="350"]');
+    });
+
+    it('leaves an escaped iframe of another Google app', function (): void {
+        $content = '&lt;iframe src="https://www.google.com/maps/embed?pb=1"&gt;&lt;/iframe&gt;';
+
+        expect((new UAMS_GoogleApps)->uams_google_calendar_embed_to_shortcode($content))->toBe($content);
     });
 
     it('leaves an iframe that is not a Google embed', function (): void {

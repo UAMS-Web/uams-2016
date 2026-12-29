@@ -105,6 +105,22 @@ describe('enqueuing the default styles', function (): void {
         ]);
     });
 
+    it('enqueues the styles listed after a skipped child style', function (): void {
+        $calls = recordStyles();
+        $styles = new UAMS_Styles;
+        $styles->STYLES = [
+            'child' => ['id' => 'child', 'url' => 'u-c', 'child' => true],
+            'after' => ['id' => 'after', 'url' => 'u-a'],
+        ];
+
+        $styles->uams_enqueue_default_styles();
+
+        expect($calls->getArrayCopy())->toBe([
+            ['enqueue', 'uams-master'],
+            ['enqueue', 'after'],
+        ]);
+    });
+
     it('enqueues the child style of a child theme', function (): void {
         when('get_stylesheet_directory')->justReturn('/themes/child');
         $calls = recordStyles();

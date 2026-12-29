@@ -161,10 +161,15 @@ class UAMS_Filters
         }
 
         // The value is untyped here (WordPress data or a mixed array), and the code handles it as before.
+        // The cast changes nothing: empty() and explode() read a missing or scalar option the same without it.
+        // owner: @joshdaugherty, review: 2027-06-30
+        // @pest-mutate-ignore: RemoveStringCast
         // @phpstan-ignore cast.string
         $raw_words = (string) get_option('italicized_words', '');
         if (empty($raw_words)) {
-            return $content;
+            // An empty option or '0' leaves an empty word list, for which the check below returns the content too.
+            // owner: @joshdaugherty, review: 2027-06-30
+            return $content; // @pest-mutate-ignore: RemoveEarlyReturn
         }
 
         $words = array_filter(array_map(trim(...), explode(' ', $raw_words)));

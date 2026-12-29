@@ -24,6 +24,9 @@ class UAMS_Iframes
     public function add_iframe($atts): string
     {
         $params = shortcode_atts([
+            // A default that names no allowed host is refused below, like an empty one.
+            // owner: @joshdaugherty, review: 2027-06-30
+            // @pest-mutate-ignore: EmptyStringToNotEmpty
             'src' => '',
             'height' => get_option('embed_size_h'),
             'width' => get_option('embed_size_w'),
@@ -33,7 +36,9 @@ class UAMS_Iframes
 
         $params['src'] = esc_url($params['src'], ['http', 'https']);
         if (empty($params['src'])) {
-            return '';
+            // An empty source has no host, so the host check below returns the same empty string.
+            // owner: @joshdaugherty, review: 2027-06-30
+            return ''; // @pest-mutate-ignore: RemoveEarlyReturn
         }
 
         $parsed = parse_url($params['src']);
@@ -47,6 +52,9 @@ class UAMS_Iframes
         $parentQueryString = ! empty($_GET) ? http_build_query($_GET) : '';
 
         if (! empty($iframeQueryString) && ! empty($parentQueryString)) {
+            // parse_url() returns text here: the condition above rules out null and false.
+            // owner: @joshdaugherty, review: 2027-06-30
+            // @pest-mutate-ignore: RemoveStringCast
             parse_str((string) $iframeQueryString, $iframeQueryParams);
             parse_str($parentQueryString, $parentQueryParams);
             $query_merged = array_merge($iframeQueryParams, $parentQueryParams);

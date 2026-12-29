@@ -62,6 +62,9 @@ class UAMS_Install_Theme
     {
         $dimensions = is_array($dimensions) ? $dimensions : [];
         $dimensions['width'] = self::WIDTH;
+        // The width is 750, so the height is over 1000 before the cap however it is rounded, and 1000 after it.
+        // owner: @joshdaugherty, review: 2027-06-30
+        // @pest-mutate-ignore: CeilToFloor,CeilToRound,IncrementFloat
         $dimensions['height'] = min(ceil(self::WIDTH * 1.5), 1000);
 
         return $dimensions;

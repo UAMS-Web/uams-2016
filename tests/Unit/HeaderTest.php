@@ -55,6 +55,17 @@ function headerEnv(array $fields = [], array $meta = [], array $options = [], bo
     ]);
 }
 
+/**
+ * Render header.php and return what it printed with its whitespace kept, except that a line ends in LF
+ * on every platform. renderTemplate() collapses whitespace, which hides the spaces and line ends under test.
+ */
+function rawHeader(): string
+{
+    return str_replace("\r\n", "\n", render(static function (): void {
+        include dirname(__DIR__, 2).'/header.php';
+    }));
+}
+
 describe('header.php', function (): void {
     it('prints the document head and the opening of the body', function (): void {
         headerEnv();
@@ -78,6 +89,12 @@ describe('header.php', function (): void {
             headerEnv(['seo_document_title' => 'Custom <title>']);
 
             expect(renderTemplate('header.php'))->toContain('<title>H{Custom <title> | }H{UAMS Health}</title>');
+        });
+
+        it('narrows three spaces in the site name to one', function (): void {
+            headerEnv();
+
+            expect(rawHeader())->toContain('H{UAMS Health}</title>');
         });
 
         it('uses the page SEO description on a singular page', function (): void {
@@ -118,6 +135,22 @@ describe('header.php', function (): void {
             headerEnv(['seo_canonical_url' => 'https://x.test/canon?a=1&b=2']);
 
             expect(renderTemplate('header.php'))->toContain('<link rel="canonical" href="U{https://x.test/canon?a=1&b=2}" />');
+        });
+
+        it('prints the keywords and the canonical link each on a line of its own', function (): void {
+            $reads = 0;
+            headerEnv(values: ['get_field' => static function (string $name) use (&$reads): mixed {
+                return match ($name) {
+                    'seo_custom_redirect_url' => ++$reads > 1 ? 'https://x.test/' : false,
+                    'seo_meta_keywords' => 'a, b',
+                    'seo_canonical_url' => 'https://x.test/c',
+                    default => false,
+                };
+            }]);
+
+            expect(rawHeader())->toContain(
+                "        <meta name=\"keywords\" content=\"A{a, b}\" />\n<link rel=\"canonical\" href=\"U{https://x.test/c}\" />\n\n        <!-- Google Tag Manager -->"
+            );
         });
 
         it('prints no canonical link or keywords by default', function (): void {

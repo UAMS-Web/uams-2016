@@ -35,6 +35,9 @@ class UAMS_TinyMCE
         foreach ($this->remove as $buttongroup => $buttonlist) {
             if (array_key_exists($buttongroup, $settings) && ! empty($settings[$buttongroup])) {
                 // The value is untyped here (WordPress data or a mixed array), and the code handles it as before.
+                // The cast changes nothing: explode() reads a scalar setting as the same text without it.
+                // owner: @joshdaugherty, review: 2027-06-30
+                // @pest-mutate-ignore: RemoveStringCast
                 // @phpstan-ignore cast.string
                 $buttons = explode(',', (string) $settings[$buttongroup]);
                 $newBtns = array_diff($buttons, $buttonlist);

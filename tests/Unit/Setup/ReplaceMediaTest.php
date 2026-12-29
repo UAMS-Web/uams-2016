@@ -42,7 +42,7 @@ afterEach(function (): void {
  */
 function stubMimeType(mixed $mime): void
 {
-    when('get_post_mime_type')->alias(static function (int $id) use ($mime): mixed {
+    when('get_post_mime_type')->alias(static function (mixed $id) use ($mime): mixed {
         // The value is untyped here (WordPress data or a mixed array), and the code handles it as before.
         // @phpstan-ignore offsetAccess.nonOffsetAccessible
         $GLOBALS['uams_test_replace'][] = ['mime', $id];
@@ -128,13 +128,14 @@ describe('uams_edit_attachment_slug', function (): void {
     it('leaves the fields alone for any other file', function (mixed $mime): void {
         stubMimeType($mime);
 
-        $fields = (new UAMS_Replace_Media)->uams_edit_attachment_slug(['kept' => 1], wpPost(['ID' => 7]));
+        $fields = withoutDeprecations(static fn (): array => (new UAMS_Replace_Media)->uams_edit_attachment_slug(['kept' => 1], wpPost(['ID' => 7])));
 
         expect($fields)->toBe(['kept' => 1])
             ->and($GLOBALS['uams_test_replace'])->toBe([['enqueue_media'], ['mime', 7]]);
     })->with([
         'an image' => ['image/jpeg'],
         'no mime type' => [false],
+        'a missing mime type' => [null],
         'application without the slash' => ['application'],
     ]);
 });
@@ -182,6 +183,7 @@ describe('uams_save_attachment_slug', function (): void {
     })->with([
         'post_ID' => [['post_ID' => '5']],
         'ID' => [['ID' => 5]],
+        'ID as text' => [['ID' => '5']],
         'post_ID before ID' => [['post_ID' => '5', 'ID' => 9]],
     ]);
 
@@ -201,7 +203,7 @@ describe('uams_save_attachment_slug', function (): void {
     it('does nothing for a file that is not an application or has no replacement chosen', function (mixed $mime, array $extra): void {
         stubMimeType($mime);
 
-        (new UAMS_Replace_Media)->uams_save_attachment_slug(['post_ID' => 5, 'replace-media-nonce' => 'good'] + $extra, []);
+        withoutDeprecations(static fn (): array => (new UAMS_Replace_Media)->uams_save_attachment_slug(['post_ID' => 5, 'replace-media-nonce' => 'good'] + $extra, []));
 
         expect(file_get_contents($this->current))->toBe('old')
             // The value is untyped here (WordPress data or a mixed array), and the code handles it as before.
@@ -212,10 +214,17 @@ describe('uams_save_attachment_slug', function (): void {
             ->and(array_column($GLOBALS['uams_test_replace'], 0))->not->toContain('verify');
     })->with([
         'an image' => ['image/png', ['replace_media_for_5' => '9']],
+        'a missing mime type' => [null, ['replace_media_for_5' => '9']],
         'no replacement' => ['application/pdf', []],
         'an empty replacement' => ['application/pdf', ['replace_media_for_5' => '']],
         'a replacement of zero' => ['application/pdf', ['replace_media_for_5' => '0']],
     ]);
+
+    it('looks up the media with the lowest id', function (): void {
+        (new UAMS_Replace_Media)->uams_save_attachment_slug(['post_ID' => '1'], []);
+
+        expect($GLOBALS['uams_test_replace'])->toBe([['mime', 1]]);
+    });
 
     it('dies without a valid nonce', function (array $extra): void {
         $attachment = ['post_ID' => 5, 'replace_media_for_5' => '9'] + $extra;

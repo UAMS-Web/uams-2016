@@ -222,6 +222,21 @@ describe('the big and small hero templates', function (): void {
         expect(renderTemplate($template))->toContain('page_item"> H{Department of Orthopaedic...} </div>');
     })->with(['templates/template-big-hero.php', 'templates/template-small-hero.php']);
 
+    it('cuts the title in the mobile sidebar toggle at 27 characters', function (string $template, string $title, string $cut): void {
+        heroEnv(values: ['get_the_title' => $title]);
+
+        expect(renderTemplate($template))->toContain('page_item"> H{'.$cut.'...} </div>');
+    })->with(['templates/template-big-hero.php', 'templates/template-small-hero.php'])->with([
+        'a first word of 27 characters' => [str_repeat('a', 27).' b', str_repeat('a', 27)],
+        'a second word that ends at 28' => [str_repeat('a', 20).' '.str_repeat('b', 7), str_repeat('a', 20)],
+    ]);
+
+    it('prints the page header first', function (string $template): void {
+        heroEnv();
+
+        expect(renderTemplate($template))->toStartWith('[header] <div class="uams-hero-image ');
+    })->with(['templates/template-big-hero.php', 'templates/template-small-hero.php']);
+
     it('prints the big hero container and slant, and the small hero its own', function (): void {
         heroEnv();
 

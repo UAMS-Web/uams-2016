@@ -134,6 +134,15 @@ describe('template-blank.php', function (): void {
 
         expect(renderTemplate('templates/template-blank.php'))->toContain('page_item"> H{Department of Orthopaedic...} </div>');
     });
+
+    it('cuts the title in the mobile sidebar toggle at 27 characters', function (string $title, string $cut): void {
+        plainEnv(title: $title);
+
+        expect(renderTemplate('templates/template-blank.php'))->toContain('page_item"> H{'.$cut.'...} </div>');
+    })->with([
+        'a first word of 27 characters' => [str_repeat('a', 27).' b', str_repeat('a', 27)],
+        'a second word that ends at 28' => [str_repeat('a', 20).' '.str_repeat('b', 7), str_repeat('a', 20)],
+    ]);
 });
 
 describe('template-no-title.php', function (): void {
@@ -182,6 +191,15 @@ describe('template-no-title.php', function (): void {
         'closed, with comments' => [false, 3, true],
         'closed, none' => [false, 0, false],
     ]);
+
+    it('cuts the title in the mobile sidebar toggle at 27 characters', function (string $title, string $cut): void {
+        plainEnv(title: $title);
+
+        expect(renderTemplate('templates/template-no-title.php'))->toContain('page_item"> H{'.$cut.'...} </div>');
+    })->with([
+        'a first word of 27 characters' => [str_repeat('a', 27).' b', str_repeat('a', 27)],
+        'a second word that ends at 28' => [str_repeat('a', 20).' '.str_repeat('b', 7), str_repeat('a', 20)],
+    ]);
 });
 
 describe('template-no-hero.php', function (): void {
@@ -229,5 +247,14 @@ describe('template-no-hero.php', function (): void {
         'open, none yet' => [true, 0, true],
         'closed, with comments' => [false, 3, true],
         'closed, none' => [false, 0, false],
+    ]);
+
+    it('cuts the title in the mobile sidebar toggle at 27 characters', function (string $title, string $cut): void {
+        plainEnv(title: $title);
+
+        expect(renderTemplate('templates/template-no-hero.php'))->toContain('page_item"> H{'.$cut.'...} </div>');
+    })->with([
+        'a first word of 27 characters' => [str_repeat('a', 27).' b', str_repeat('a', 27)],
+        'a second word that ends at 28' => [str_repeat('a', 20).' '.str_repeat('b', 7), str_repeat('a', 20)],
     ]);
 });

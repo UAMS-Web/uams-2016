@@ -13,6 +13,7 @@
 
 declare(strict_types=1);
 
+use function Brain\Monkey\Filters\expectAdded;
 use function Brain\Monkey\Functions\when;
 
 beforeEach(function (): void {
@@ -80,6 +81,13 @@ describe('UAMS_Mimes', function (): void {
 
         expect(has_filter('upload_mimes', [$mimes, 'uw_add_custom_upload_mimes']))->toBe(10)
             ->and($mimes->MIMES)->toBe(['ai|eps' => 'application/postscript']);
+    });
+
+    it('takes both arguments of the upload types filter', function (): void {
+        $mimes = new UAMS_Mimes;
+        expectAdded('upload_mimes')->once()->with([$mimes, 'uw_add_custom_upload_mimes'], 10, 2);
+
+        new UAMS_Mimes;
     });
 
     it('adds PostScript to the allowed types', function (mixed $existing, array $expected): void {
@@ -175,6 +183,7 @@ describe('UAMS_TinyMCE', function (): void {
         'not an array' => ['x'],
         'no second row' => [['other' => 'x']],
         'an empty second row' => [['theme_advanced_buttons2' => '']],
+        'a second row that is null' => [['theme_advanced_buttons2' => null]],
         'a second row without the button' => [['theme_advanced_buttons2' => 'bold,italic']],
     ]);
 });
@@ -253,7 +262,7 @@ describe('UAMS_Enclosure', function (): void {
             ->and($seen)->toBe([['rss_enclosure_image_size', 'thumbnail'], ['post', 7], ['size', 9, 'medium']]);
     });
 
-    it('reports a length of zero when the file is missing', function (): void {
+    it('reports a length of zero and no type when the file is missing', function (mixed $mime): void {
         when('has_post_thumbnail')->justReturn(true);
         when('apply_filters')->alias(static fn (string $hook, mixed $value): mixed => $value);
         when('get_the_ID')->justReturn(7);
@@ -261,10 +270,10 @@ describe('UAMS_Enclosure', function (): void {
         when('image_get_intermediate_size')->justReturn(['url' => 'https://site.test/gone.jpg', 'path' => '2026/gone.jpg']);
         when('wp_upload_dir')->justReturn(['basedir' => $this->dir]);
         when('path_join')->alias(static fn (string $base, string $path): string => $base.'/'.$path);
-        when('get_post_mime_type')->justReturn(false);
+        when('get_post_mime_type')->justReturn($mime);
 
         $output = render(fn () => (new UAMS_Enclosure)->add_post_featured_image_as_rss_item_enclosure());
 
         expect($output)->toBe('<enclosure url="U{https://site.test/gone.jpg}" length="0" type="A{}" />');
-    });
+    })->with(['false' => [false], 'null' => [null]]);
 });

@@ -186,6 +186,25 @@ describe('content.php', function (): void {
             );
         });
 
+        it('reads each setting as a single value', function (): void {
+            $asked = [];
+            contentEnv(['is_single' => true], thumbnail: 99, values: [
+                'get_post_meta' => static function (int $id, string $key, bool $single) use (&$asked): string {
+                    $asked[] = [$id, $key, $single];
+
+                    return '1';
+                },
+            ]);
+
+            renderTemplate('content.php');
+
+            expect($asked)->toBe([
+                [7, 'show_image_single', true],
+                [99, '_wp_attachment_image_alt', true],
+                [99, '_media_credit', true],
+            ]);
+        });
+
         it('is off unless the post is set to show it', function () use ($featured): void {
             $setup = $featured(['meta' => ['show_image_single' => '']]);
             contentEnv($setup['conditions'], [], $setup['meta'], $setup['fields'], $setup['thumbnail']);

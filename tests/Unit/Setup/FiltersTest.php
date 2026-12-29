@@ -104,6 +104,7 @@ it('adds a body class from the path of a site in the network', function (mixed $
     'empty path segments are dropped' => [['home'], (object) ['path' => '/blog//dept/'], ['home', 'site-S{dept}']],
     'only the network prefix' => [['home'], (object) ['path' => '/blog/'], ['home']],
     'an empty path' => [['home'], (object) ['path' => ''], ['home']],
+    'details without a path' => [['home'], (object) ['blog_id' => 3], ['home']],
     'no site details' => [['home'], false, ['home']],
     'classes that are not an array' => ['home', (object) ['path' => '/blog/dept/'], ['site-S{dept}']],
 ]);
@@ -129,7 +130,7 @@ it('gives the category dropdown its classes', function (): void {
 
 describe('italicize', function (): void {
     it('returns content that is empty or not a string as a string', function (mixed $content, string $expected): void {
-        when('get_option')->justReturn('UAMS');
+        when('get_option')->justReturn('UAMS 5');
 
         expect((new UAMS_Filters)->italicize($content))->toBe($expected);
     })->with([
@@ -156,6 +157,12 @@ describe('italicize', function (): void {
 
         expect((new UAMS_Filters)->italicize('UAMS and uamsx and a.b and axb'))
             ->toBe('<em>UAMS</em> and uamsx and <em>a.b</em> and axb');
+    });
+
+    it('trims other whitespace from around a listed word', function (): void {
+        when('get_option')->justReturn("uams\t health\n");
+
+        expect((new UAMS_Filters)->italicize('UAMS Health'))->toBe('<em>UAMS</em> <em>Health</em>');
     });
 
     it('italicizes an ampersand in each of its spellings', function (): void {

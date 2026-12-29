@@ -137,6 +137,26 @@ describe('template-sitemap.php', function (): void {
         expect($html)->toContain('<div class="col-md-12 uams-content" role="main">')->and($html)->not->toContain('[sidebar]');
     });
 
+    it('compares category ids as numbers', function (mixed $listed, mixed $first): void {
+        sitemapEnv(categories: [(object) ['term_id' => $listed, 'name' => 'News']], batches: [[['title' => 'First', 'link' => '/first/']]], values: [
+            'get_the_category' => [(object) ['term_id' => $first]],
+        ]);
+
+        expect(renderTemplate('templates/template-sitemap.php'))->toContain('<li><a href="U{/first/}">H{First}</a></li>');
+    })->with([
+        'the listed category as text' => ['3', 3],
+        'the category of the post as text' => [3, '3'],
+    ]);
+
+    it('cuts the title in the mobile sidebar toggle at 27 characters', function (string $title, string $cut): void {
+        sitemapEnv(values: ['get_the_title' => $title]);
+
+        expect(renderTemplate('templates/template-sitemap.php'))->toContain('page_item"> H{'.$cut.'...} </div>');
+    })->with([
+        'a first word of 27 characters' => [str_repeat('a', 27).' b', str_repeat('a', 27)],
+        'a second word that ends at 28' => [str_repeat('a', 20).' '.str_repeat('b', 7), str_repeat('a', 20)],
+    ]);
+
     it('hides the breadcrumbs only when the page turns them on', function (string $value, bool $shown): void {
         sitemapEnv(['breadcrumb' => $value]);
 
