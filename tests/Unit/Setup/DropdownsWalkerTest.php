@@ -70,7 +70,15 @@ describe('start_lvl', function (): void {
 
         (new UAMS_Dropdowns_Walker_Menu)->start_lvl($output, 1);
 
-        expect($output)->toStartWith("x\n\t<ul");
+        expect($output)->toBe("x\n\t<ul class=\"sub-menu\">\n");
+    });
+
+    it('appends the top level list to what is already printed', function (): void {
+        $output = 'x';
+
+        (new UAMS_Dropdowns_Walker_Menu)->start_lvl($output, 0);
+
+        expect($output)->toStartWith("x\n<ul role=\"group\"");
     });
 
     it('opens an empty current id before any item', function (): void {
@@ -142,6 +150,14 @@ describe('start_el', function (): void {
         expect(walkItem())->toBe('<li   class="A{reddiedrops-item}"><a href="U{https://site.test/about}" title="A{About}" id="A{about}">About</a>');
     });
 
+    it('appends to what is already printed, at the top level by default', function (): void {
+        $output = '<ul>';
+
+        (new UAMS_Dropdowns_Walker_Menu)->start_el($output, menuItem());
+
+        expect($output)->toBe('<ul>'.walkItem());
+    });
+
     it('passes the classes and the item through the css class filter', function (): void {
         expectApplied('nav_menu_css_class')->once()->with(['reddiedrops-item', 'featured'], Mockery::type('object'));
 
@@ -163,7 +179,11 @@ describe('start_el', function (): void {
 
     it('marks a top level item that has children', function (): void {
         expect(walkItem(['has_children' => true]))
-            ->toContain(' class="dropdown-toggle" title="A{About}" aria-controls="menu-A{about}" aria-expanded="false" aria-haspopup="true" id="A{about}"');
+            ->toContain('<a href="U{https://site.test/about}" class="dropdown-toggle" title="A{About}" aria-controls="menu-A{about}" aria-expanded="false" aria-haspopup="true" id="A{about}"');
+    });
+
+    it('takes an item one level down out of the tab order', function (): void {
+        expect(walkItem(depth: 1))->toContain(' tabindex="-1" ');
     });
 
     it('does not mark a nested item that has children', function (): void {
@@ -175,6 +195,12 @@ describe('start_el', function (): void {
     it('uses the title of the item before the post title', function (): void {
         expect(walkItem(['title' => '<b>Item</b>', 'post_title' => 'Post']))->toContain('title="A{Item}"')
             ->and(walkItem(['title' => '', 'post_title' => 'Post']))->toContain('title="A{Post}"');
+    });
+
+    it('prints an empty title for an item that has none', function (): void {
+        $html = withoutDeprecations(static fn (): string => walkItem(['title' => '', 'post_title' => null]));
+
+        expect($html)->toContain(' title="A{}"');
     });
 
     it('names the item after its post name, or its sanitized title', function (): void {
@@ -194,7 +220,7 @@ describe('start_el', function (): void {
     });
 
     it('leaves out the link when the item has no url', function (): void {
-        expect(walkItem(['url' => '']))->not->toContain('href=');
+        expect(walkItem(['url' => '']))->toContain('<a title="A{About}" id="A{about}">');
     });
 
     it('wraps the link in the arguments', function (): void {

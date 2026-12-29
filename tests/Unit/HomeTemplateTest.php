@@ -23,14 +23,20 @@ function homeEnv(array $meta = [], array $fields = [], array $rows = [], int $th
     chromeMarkers();
     contentTags();
     $position = [];
+    $asked = 0;
     /** @var array<string, mixed> $current */
     $current = [];
     stubValues(array_merge([
         'get_the_ID' => 7,
         'get_post_meta' => static fn (int $id, string $key, bool $single): mixed => $meta[$key] ?? '',
         'get_field' => static fn (string $name): mixed => $fields[$name] ?? ($rows[$name] ?? false),
-        'have_rows' => static function (string $name) use (&$position, $rows): bool {
+        'have_rows' => static function (string $name) use (&$position, &$asked, $rows): bool {
             if (($position[$name] ?? 0) < count($rows[$name] ?? [])) {
+                if (++$asked > 10) {
+                    // A loop that never calls the_row() would not end, so it fails here instead.
+                    throw new RuntimeException('have_rows() was asked again and again without the_row().');
+                }
+
                 return true;
             }
 
@@ -54,7 +60,9 @@ function homeEnv(array $meta = [], array $fields = [], array $rows = [], int $th
         'the_post' => '[post]',
         'comments_template' => '[comments]',
         'uams_sidebar_menu' => '[sidebar-menu]',
-        'the_row' => static function () use (&$position, &$current, $rows): void {
+        'the_row' => static function () use (&$position, &$asked, &$current, $rows): void {
+            $asked = 0;
+
             // The repeater being walked is the last one asked about with have_rows().
             foreach ($rows as $name => $list) {
                 if (($position[$name] ?? 0) < count($list)) {
@@ -142,6 +150,26 @@ describe('template-home.php', function (): void {
                 '<div data-mobimg="U{/d2.jpg}" data-dtimg="U{/d2.jpg}" class="uams-hero-image uams-homepage-slider A{lighttext} "'
             )->and($html)->toContain('href="U{https://x.test/two}" aria-describedby="slide-title-1">H{Go two}</a>');
         });
+
+        it('reads each image of a slide from a field array with a URL or a plain string, and nothing else', function (mixed $desktop, mixed $mobile, string $expected): void {
+            homeEnv(fields: ['home_page_slider' => 'slide'], rows: ['home_slides' => [['home_slide_desktop' => $desktop, 'home_slide_mobile' => $mobile]]]);
+
+            expect(renderTemplate('templates/template-home.php'))->toContain($expected);
+        })->with([
+            'plain strings' => ['/d.jpg', '/m.jpg', 'data-mobimg="U{/m.jpg}" data-dtimg="U{/d.jpg}"'],
+            'arrays without a URL' => [['id' => 5], ['id' => 6], 'data-mobimg="U{}" data-dtimg="U{}"'],
+            'a mobile array without a URL' => ['/d.jpg', ['id' => 6], 'data-mobimg="U{/d.jpg}" data-dtimg="U{/d.jpg}"'],
+            'no images' => [false, false, 'data-mobimg="U{}" data-dtimg="U{}"'],
+        ]);
+
+        it('uses the internal link unless the slide is external and has an external link', function (array $slide): void {
+            homeEnv(fields: ['home_page_slider' => 'slide'], rows: ['home_slides' => [['home_slide_internal_link' => '/in/'] + $slide]]);
+
+            expect(renderTemplate('templates/template-home.php'))->toContain('btn-none" href="U{/in/}"');
+        })->with([
+            'external, no link' => [['home_slide_external' => true, 'home_slide_external_link' => '']],
+            'a link, not external' => [['home_slide_external' => false, 'home_slide_external_link' => 'https://x.test/']],
+        ]);
 
         it('prints the slide controls in the first slide colour when there is more than one slide', function () use ($setup): void {
             $s = $setup();
@@ -256,7 +284,8 @@ describe('template-home.php', function (): void {
             stubFunctionExists(['get_field' => false]);
             $html = renderTemplate('templates/template-home.php');
 
-            expect($html)->toContain('<h1 class="uams-site-titleA{}">H{About <us>}</h1>')->and($html)->not->toContain('uams-btn');
+            expect($html)->toContain('<h1 class="uams-site-titleA{}">H{About <us>}</h1>')->and($html)->not->toContain('uams-btn')
+                ->and($html)->not->toContain('mobile-image');
         });
     });
 
@@ -301,6 +330,21 @@ describe('template-home.php', function (): void {
     });
 
     describe('the page body', function (): void {
+        it('starts with the header', function (): void {
+            homeEnv();
+
+            expect(renderTemplate('templates/template-home.php'))->toStartWith('[header]');
+        });
+
+        it('cuts the mobile sidebar title at the last word that fits in 27 characters', function (string $title, string $expected): void {
+            homeEnv(values: ['get_the_title' => $title]);
+
+            expect(renderTemplate('templates/template-home.php'))->toContain('class="page_item"> H{'.$expected.'} </div>');
+        })->with([
+            'a word that ends at 27' => [str_repeat('a', 27).' b', str_repeat('a', 27).'...'],
+            'a title of 28' => [str_repeat('a', 20).' '.str_repeat('b', 7), str_repeat('a', 20).'...'],
+        ]);
+
         it('prints the breadcrumbs, mobile sidebar, each post and the sidebar', function (): void {
             homeEnv();
 

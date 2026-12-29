@@ -97,6 +97,9 @@ if (! class_exists('WP_Query')) {
         /** @var list<array<string, mixed>> */
         public $posts = [];
 
+        /** How often have_posts() was true since the last the_post(). */
+        private int $asked = 0;
+
         /**
          * @param  array<string, mixed>  $args
          */
@@ -113,11 +116,17 @@ if (! class_exists('WP_Query')) {
 
         public function have_posts(): bool
         {
+            if ($this->posts !== [] && ++$this->asked > 10) {
+                // A loop that never calls the_post() would not end, so it fails here instead.
+                throw new RuntimeException('have_posts() was asked again and again without the_post().');
+            }
+
             return $this->posts !== [];
         }
 
         public function the_post(): void
         {
+            $this->asked = 0;
             self::$current = array_shift($this->posts) ?? [];
         }
     }
@@ -197,6 +206,23 @@ function stubClassExists(array $classes): void
         // @phpstan-ignore return.type
         static fn (string $class, bool $autoload = true): bool => $classes[$class] ?? relay(func_get_args())
     );
+}
+
+/**
+ * Run code with PHP deprecations thrown as exceptions, and return its result. The suite does not fail on a
+ * deprecation, so a test that a missing value is cast before it reaches a string function needs this.
+ */
+function withoutDeprecations(callable $code): mixed
+{
+    set_error_handler(static function (int $level, string $message): never {
+        throw new ErrorException($message, 0, $level);
+    }, E_DEPRECATED);
+
+    try {
+        return $code();
+    } finally {
+        restore_error_handler();
+    }
 }
 
 /**

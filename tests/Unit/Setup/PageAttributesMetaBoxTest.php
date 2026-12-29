@@ -126,6 +126,32 @@ describe('page_template_dropdown', function (): void {
         );
     });
 
+    it('previews each template that has a picture', function (string $template, string $picture): void {
+        when('get_page_templates')->justReturn([$template => 'templates/x.php']);
+
+        $html = render(fn () => (new UAMS_Page_Attributes_Meta_Box)->page_template_dropdown('default'));
+
+        expect($html)->toContain("H{{$template}}</input> (<a id='enchanced-preview' href='#'>preview<span><img src='U{https://site.test/theme/assets/images/{$picture}}'");
+    })->with([
+        ['Home', 'template-home.jpg'],
+        ['No image', 'template-no-image.jpg'],
+        ['Blank', 'template-no-title.jpg'],
+        ['No title/image', 'template-no-title.jpg'],
+    ]);
+
+    it('checks no template when none is given', function (): void {
+        $given = [];
+        when('checked')->alias(static function (mixed $checked) use (&$given): string {
+            $given[] = $checked;
+
+            return '';
+        });
+
+        render(fn () => (new UAMS_Page_Attributes_Meta_Box)->page_template_dropdown());
+
+        expect($given)->toBe(['', '', '', '']);
+    });
+
     it('checks the default template', function (): void {
         $html = render(fn () => (new UAMS_Page_Attributes_Meta_Box)->page_template_dropdown('default'));
 
@@ -199,6 +225,21 @@ describe('page_attributes_meta_box', function (): void {
             ));
     });
 
+    it('reads each option of the page as a single value and checks the boxes that are on', function (): void {
+        $asked = [];
+        when('get_post_type_object')->justReturn((object) ['hierarchical' => true]);
+        when('get_post_meta')->alias(static function (int $id, string $key, bool $single) use (&$asked): string {
+            $asked[] = [$id, $key, $single];
+
+            return 'on';
+        });
+
+        $html = pageBoxSquish(render(fn () => (new UAMS_Page_Attributes_Meta_Box)->page_attributes_meta_box(pageBoxPost())));
+
+        expect($asked)->toBe([[7, 'parent', true], [7, 'sidebar', true], [7, 'breadcrumb', true]])
+            ->and($html)->toContain('name="sidebarcheck" value="on" checked=\'checked\' />No Sidebar');
+    });
+
     it('leaves out the parent options when the post type is not hierarchical or has no parents to pick', function (mixed $type, string $pages): void {
         when('get_post_type_object')->justReturn($type);
         when('wp_dropdown_pages')->justReturn($pages);
@@ -248,7 +289,7 @@ describe('page_attributes_meta_box', function (): void {
 describe('save_postdata', function (): void {
     beforeEach(function (): void {
         $GLOBALS['uams_test_page_box'] = [];
-        when('get_post_type')->alias(static function (int $id): string {
+        when('get_post_type')->alias(static function (mixed $id): string {
             // The value is untyped here (WordPress data or a mixed array), and the code handles it as before.
             // @phpstan-ignore offsetAccess.nonOffsetAccessible
             $GLOBALS['uams_test_page_box'][] = ['type', $id];
