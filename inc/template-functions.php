@@ -613,6 +613,9 @@ if (! function_exists('text_cut')) {
 
         if (strlen($text) > $length) {
             while ($length > 0 && substr($text, $length, 1) !== ' ') {
+                // Counting up instead never ends: past the end of the text substr() finds no space, so no test can finish.
+                // owner: @joshdaugherty, review: 2027-06-30
+                // @pest-mutate-ignore: PostDecrementToPostIncrement
                 $length--;
             }
 
