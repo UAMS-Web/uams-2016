@@ -97,6 +97,9 @@ if (! class_exists('WP_Query')) {
         /** @var list<array<string, mixed>> */
         public $posts = [];
 
+        /** @var int How often have_posts() was true since the last the_post(). */
+        private $asked = 0;
+
         /**
          * @param  array<string, mixed>  $args
          */
@@ -113,11 +116,17 @@ if (! class_exists('WP_Query')) {
 
         public function have_posts(): bool
         {
+            if ($this->posts !== [] && ++$this->asked > 10) {
+                // A loop that never calls the_post() would not end, so it fails here instead.
+                throw new RuntimeException('have_posts() was asked again and again without the_post().');
+            }
+
             return $this->posts !== [];
         }
 
         public function the_post(): void
         {
+            $this->asked = 0;
             self::$current = array_shift($this->posts) ?? [];
         }
     }

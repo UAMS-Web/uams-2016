@@ -23,14 +23,20 @@ function homeEnv(array $meta = [], array $fields = [], array $rows = [], int $th
     chromeMarkers();
     contentTags();
     $position = [];
+    $asked = 0;
     /** @var array<string, mixed> $current */
     $current = [];
     stubValues(array_merge([
         'get_the_ID' => 7,
         'get_post_meta' => static fn (int $id, string $key, bool $single): mixed => $meta[$key] ?? '',
         'get_field' => static fn (string $name): mixed => $fields[$name] ?? ($rows[$name] ?? false),
-        'have_rows' => static function (string $name) use (&$position, $rows): bool {
+        'have_rows' => static function (string $name) use (&$position, &$asked, $rows): bool {
             if (($position[$name] ?? 0) < count($rows[$name] ?? [])) {
+                if (++$asked > 10) {
+                    // A loop that never calls the_row() would not end, so it fails here instead.
+                    throw new RuntimeException('have_rows() was asked again and again without the_row().');
+                }
+
                 return true;
             }
 
@@ -54,7 +60,9 @@ function homeEnv(array $meta = [], array $fields = [], array $rows = [], int $th
         'the_post' => '[post]',
         'comments_template' => '[comments]',
         'uams_sidebar_menu' => '[sidebar-menu]',
-        'the_row' => static function () use (&$position, &$current, $rows): void {
+        'the_row' => static function () use (&$position, &$asked, &$current, $rows): void {
+            $asked = 0;
+
             // The repeater being walked is the last one asked about with have_rows().
             foreach ($rows as $name => $list) {
                 if (($position[$name] ?? 0) < count($list)) {
