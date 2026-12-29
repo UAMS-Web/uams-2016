@@ -1,0 +1,118 @@
+{
+    "findings": [
+        {
+            "path": "scripts/lint-floor.php",
+            "marker": "$skip = ['vendor', 'node_modules', 'tests', '.git']; // @pest-mutate-ignore: RemoveArrayItem",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "RemoveArrayItem=4"
+        },
+        {
+            "path": "scripts/lint-floor.php",
+            "marker": "static fn (SplFileInfo $file): bool => ! $file->isDir() || ! in_array($file->getFilename(), $skip, true) // @pest-mutate-ignore: RemoveNot,BooleanOrToBooleanAnd",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "RemoveNot=2, BooleanOrToBooleanAnd=1"
+        },
+        {
+            "path": "scripts/lint-floor.php",
+            "marker": "fwrite(STDERR, implode(PHP_EOL, $failed).PHP_EOL); // @pest-mutate-ignore: RemoveFunctionCall,ConcatSwitchSides,ConcatRemoveRight,ConcatRemoveLeft",
+            "finding": "removes NO mutant",
+            "detail": "RemoveFunctionCall=0, ConcatSwitchSides=0, ConcatRemoveRight=0, ConcatRemoveLeft=0"
+        },
+        {
+            "path": "setup/class.button-shortcode.php",
+            "marker": "private static array $types = ['plus', 'external', 'play']; // @pest-mutate-ignore: RemoveArrayItem",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "RemoveArrayItem=5"
+        },
+        {
+            "path": "setup/class.filters.php",
+            "marker": "// @pest-mutate-ignore: RemoveArrayItem",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "RemoveArrayItem=2"
+        },
+        {
+            "path": "setup/class.images.php",
+            "marker": "// @pest-mutate-ignore: RemoveArrayItem,DecrementInteger,IncrementInteger,TrueToFalse,FalseToTrue",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "RemoveArrayItem=48, DecrementInteger=16, IncrementInteger=16, TrueToFalse=9, FalseToTrue=7"
+        },
+        {
+            "path": "setup/class.install.php",
+            "marker": "// @pest-mutate-ignore: RemoveArrayItem",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "RemoveArrayItem=4"
+        },
+        {
+            "path": "setup/class.maps-shortcode.php",
+            "marker": "'127', '116', '117', '118', '119', '120', '121', '122', '123', '124', // @pest-mutate-ignore: RemoveArrayItem",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "RemoveArrayItem=10"
+        },
+        {
+            "path": "setup/class.maps-shortcode.php",
+            "marker": "'125', '128', '129', '126', '131', '130', '132', '133', '134', '135', // @pest-mutate-ignore: RemoveArrayItem",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "RemoveArrayItem=10"
+        },
+        {
+            "path": "setup/class.maps-shortcode.php",
+            "marker": "'136', '137', '138', '139', '141', '142', '143', '144', '145', '146', // @pest-mutate-ignore: RemoveArrayItem",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "RemoveArrayItem=10"
+        },
+        {
+            "path": "setup/class.maps-shortcode.php",
+            "marker": "'147', '148', '149', '150', '151', '152', '153', '154', '155', '2', // @pest-mutate-ignore: RemoveArrayItem",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "RemoveArrayItem=10"
+        },
+        {
+            "path": "setup/class.maps-shortcode.php",
+            "marker": "'3', '4', '7', '6', // @pest-mutate-ignore: RemoveArrayItem",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "RemoveArrayItem=4"
+        },
+        {
+            "path": "setup/class.menu-shortcode.php",
+            "marker": "'walker' => '', // @pest-mutate-ignore: EmptyStringToNotEmpty",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "EmptyStringToNotEmpty=2"
+        },
+        {
+            "path": "setup/class.tile-box-shortcode.php",
+            "marker": "private int $count = 0; // @pest-mutate-ignore: IncrementInteger,DecrementInteger",
+            "finding": "removes NO mutant",
+            "detail": "IncrementInteger=0, DecrementInteger=0"
+        },
+        {
+            "path": "setup/class.tile-box-shortcode.php",
+            "marker": "private array $NumbersArray = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']; // @pest-mutate-ignore: RemoveArrayItem",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "RemoveArrayItem=19"
+        },
+        {
+            "path": "setup/class.uams-carousel.php",
+            "marker": "// @pest-mutate-ignore: IncrementInteger,DecrementInteger,RemoveArrayItem",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "IncrementInteger=6, DecrementInteger=6, RemoveArrayItem=6"
+        },
+        {
+            "path": "setup/class.uams-page-scripts.php",
+            "marker": "// @pest-mutate-ignore: RemoveArrayItem",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "RemoveArrayItem=2"
+        },
+        {
+            "path": "setup/class.uams-tinymce.php",
+            "marker": "// @pest-mutate-ignore: RemoveArrayItem",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "RemoveArrayItem=2"
+        },
+        {
+            "path": "setup/class.youtube-shortcode.php",
+            "marker": "public static $types = ['playlist', 'single']; // @pest-mutate-ignore: RemoveArrayItem",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "RemoveArrayItem=2"
+        }
+    ]
+}
