@@ -122,10 +122,11 @@ it('enqueues the customizer script in the footer', function (): void {
 });
 
 it('adds the scripts a child theme class declares to its own', function (): void {
-    $scripts = new class extends UAMS_Scripts
-    {
-        public $SCRIPTS = ['child' => ['id' => 'child', 'url' => 'u-c']];
-    };
+    // A child theme declares its scripts as the property's default, so they are set before the constructor runs.
+    // Brain Monkey cannot name the hooks of an anonymous child class, so the property is set by hand here.
+    $scripts = new UAMS_Scripts;
+    $scripts->SCRIPTS = ['child' => ['id' => 'child', 'url' => 'u-c']];
+    (new ReflectionMethod($scripts, '__construct'))->invoke($scripts);
 
     expect(array_keys($scripts->SCRIPTS))->toBe(['jquery', 'migrate', 'site', 'alert', 'admin', 'child'])
         ->and($scripts->SCRIPTS['child'])->toBe(['id' => 'child', 'url' => 'u-c']);
