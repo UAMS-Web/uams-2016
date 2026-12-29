@@ -17,6 +17,7 @@ $first = true;
 $i = 0;
 $slidecolor = [];
 // Equivalent: the type is only compared with 'slide'.
+// owner: @joshdaugherty, review: 2027-06-30
 // @pest-mutate-ignore: EmptyStringToNotEmpty
 $slider_type = function_exists('get_field') ? get_field('home_page_slider') : '';
 
@@ -54,6 +55,7 @@ if ($slider_type === 'slide' && function_exists('have_rows') && have_rows('home_
   <?php if ($i > 1) { ?>
   <div class="slideshow-controls <?php
     // Equivalent: more than one slide was printed, so the first color is set.
+    // owner: @joshdaugherty, review: 2027-06-30
     // @pest-mutate-ignore: EmptyStringToNotEmpty
     echo esc_attr($slidecolor[0] ?? ''); // @phpstan-ignore argument.type?>">
     <button class="next-headline">
@@ -83,6 +85,7 @@ if ($slider_type === 'slide' && function_exists('have_rows') && have_rows('home_
     $hasmobileimage = ! empty($mobileimage_url) ? ' hero-mobile-image' : '';
     $home_title = function_exists('get_field') && get_field('home_image_title') ? get_field('home_image_title') : get_the_title();
     // Equivalent: without the field plugin the button that reads this is not printed.
+    // owner: @joshdaugherty, review: 2027-06-30
     // @pest-mutate-ignore: EmptyStringToNotEmpty
     $btn_url = function_exists('get_field') && get_field('home_image_external') ? get_field('home_image_external_url') : (function_exists('get_field') ? get_field('home_image_internal_url') : '');
     ?>

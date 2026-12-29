@@ -23,6 +23,7 @@ class UAMS_Dropdowns_Walker_Menu extends Walker_Nav_Menu
     public function start_lvl(&$output, $depth = 0, $args = null): void
     {
         // Equivalent: the walker passes an integer depth, and str_repeat() converts a numeric string itself.
+        // owner: @joshdaugherty, review: 2027-06-30
         // @pest-mutate-ignore: RemoveIntegerCast
         $indent = str_repeat("\t", (int) $depth);
         if ($depth > 0) {
@@ -37,6 +38,7 @@ class UAMS_Dropdowns_Walker_Menu extends Walker_Nav_Menu
     public function end_lvl(&$output, $depth = 0, $args = null): void
     {
         // Equivalent: the walker passes an integer depth, and str_repeat() converts a numeric string itself.
+        // owner: @joshdaugherty, review: 2027-06-30
         // @pest-mutate-ignore: RemoveIntegerCast
         $indent = str_repeat("\t", (int) $depth);
         $output .= "{$indent}</ul>\n";
@@ -77,6 +79,7 @@ class UAMS_Dropdowns_Walker_Menu extends Walker_Nav_Menu
         $depth = 0,
         $args = null,
         // Equivalent: core declares this parameter and the method never reads it, so its default shows nowhere.
+        // owner: @joshdaugherty, review: 2027-06-30
         // @pest-mutate-ignore: DecrementInteger,IncrementInteger
         $id = 0
     ): void {
@@ -95,6 +98,7 @@ class UAMS_Dropdowns_Walker_Menu extends Walker_Nav_Menu
         // @phpstan-ignore argument.type
         $controls = ($depth === 0 && $has_children) ? ' aria-controls="menu-'.esc_attr($this->CURRENT).'" aria-expanded="false" aria-haspopup="true"' : '';
         // Equivalent: the walker passes an integer depth, and str_repeat() converts a numeric string itself.
+        // owner: @joshdaugherty, review: 2027-06-30
         // @pest-mutate-ignore: RemoveIntegerCast
         $indent = ($depth) ? str_repeat("\t", (int) $depth) : '';
 
@@ -113,6 +117,7 @@ class UAMS_Dropdowns_Walker_Menu extends Walker_Nav_Menu
         // @phpstan-ignore argument.type
         $attributes = ! empty($item->attr_title) ? ' title="'.esc_attr($item->attr_title).'"' : '';
         // Equivalent: the empty() check leaves out null, and strip_tags() converts any other scalar itself.
+        // owner: @joshdaugherty, review: 2027-06-30
         // @pest-mutate-ignore: RemoveStringCast
         // The value is untyped here (WordPress data or a mixed array), and the code handles it as before.
         // @phpstan-ignore cast.string

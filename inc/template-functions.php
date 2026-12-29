@@ -51,6 +51,7 @@ if (! function_exists('uams_has_sidebar')) {
 
         $post_id = ($post instanceof WP_Post) ? $post->ID : get_the_ID();
         // Equivalent: the format is only compared with a string, which neither boolean equals.
+        // owner: @joshdaugherty, review: 2027-06-30
         // @pest-mutate-ignore: FalseToTrue
         $format = $post_id ? get_post_format($post_id) : false;
 
@@ -66,6 +67,7 @@ if (! function_exists('uams_dropdowns')) {
     function uams_dropdowns(): void
     {
         // Equivalent where the class is loaded, as it is here: both branches give the same string.
+        // owner: @joshdaugherty, review: 2027-06-30
         // @pest-mutate-ignore: TernaryNegated
         $location = class_exists('UAMS_Dropdowns') ? UAMS_Dropdowns::LOCATION : 'white-bar';
         $walker = class_exists('UAMS_Dropdowns_Walker_Menu') ? new UAMS_Dropdowns_Walker_Menu : '';
@@ -142,6 +144,7 @@ if (! function_exists('uams_list_pages')) {
         }
 
         // Equivalent: the parent is read only after an instanceof check, which neither boolean passes.
+        // owner: @joshdaugherty, review: 2027-06-30
         // @pest-mutate-ignore: FalseToTrue
         $parent = ! empty($post->post_parent) ? get_post($post->post_parent) : false;
         $parent_id = ($parent instanceof WP_Post) ? $parent->ID : 0;
@@ -171,6 +174,7 @@ if (! function_exists('uams_list_pages')) {
         $walker = (
             (
                 // Equivalent: the isset() on the property is false for anything that is not an object.
+                // owner: @joshdaugherty, review: 2027-06-30
                 isset($UAMS) && is_object($UAMS) // @pest-mutate-ignore: BooleanAndToBooleanOr
             ) && isset($UAMS->SidebarMenuWalker)
         ) ? $UAMS->SidebarMenuWalker : '';
@@ -216,6 +220,7 @@ if (! function_exists('uams_list_mobile_pages')) {
 
         $locations = get_nav_menu_locations();
         // Equivalent where the class is loaded, as it is here: both branches give the same string.
+        // owner: @joshdaugherty, review: 2027-06-30
         // @pest-mutate-ignore: TernaryNegated
         $location = class_exists('UAMS_Dropdowns') ? UAMS_Dropdowns::LOCATION : 'white-bar';
 
@@ -258,6 +263,7 @@ if (! function_exists('uams_list_mobile_pages')) {
         $walker = (
             (
                 // Equivalent: the isset() on the property is false for anything that is not an object.
+                // owner: @joshdaugherty, review: 2027-06-30
                 isset($UAMS) && is_object($UAMS) // @pest-mutate-ignore: BooleanAndToBooleanOr
             ) && isset($UAMS->SidebarMenuWalker)
         ) ? $UAMS->SidebarMenuWalker : '';
@@ -285,6 +291,7 @@ if (! function_exists('uams_list_front_page_menu_items')) {
     function uams_list_front_page_menu_items(): string
     {
         // Equivalent where the class is loaded, as it is here: both branches give the same string.
+        // owner: @joshdaugherty, review: 2027-06-30
         // @pest-mutate-ignore: TernaryNegated
         $location = class_exists('UAMS_Dropdowns') ? UAMS_Dropdowns::LOCATION : 'white-bar';
         $toggle = '<button class="uams-mobile-menu-toggle">Menu</button>';
@@ -413,11 +420,13 @@ if (! function_exists('get_uams_breadcrumbs')) {
             }
         } elseif (is_page()) {
             // Equivalent: a missing id is filtered out below, and the front page skips this list altogether.
+            // owner: @joshdaugherty, review: 2027-06-30
             // @pest-mutate-ignore: BooleanAndToBooleanOr
             if (
                 (
                     (
                         // Equivalent: the two differ only on the front page, which skips this list.
+                        // owner: @joshdaugherty, review: 2027-06-30
                         ! is_home() // @pest-mutate-ignore: RemoveNot
                     ) || ! is_front_page()
                 ) && $post_id
@@ -530,6 +539,7 @@ if (! function_exists('uams_site_title')) {
         $classes = '';
         if (get_option('overly_long_title')) {
             // Equivalent: the string is empty until here.
+            // owner: @joshdaugherty, review: 2027-06-30
             // @pest-mutate-ignore: ConcatEqualToEqual
             $classes .= ' long-title';
         }

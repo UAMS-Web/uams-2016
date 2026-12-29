@@ -83,9 +83,11 @@ class UAMS_Media_Credit
         }
 
         // Equivalent: only an id above zero is looked up below, so 0 and -1 both mean no attachment.
+        // owner: @joshdaugherty, review: 2027-06-30
         // @pest-mutate-ignore: DecrementInteger
         $id = $attrs['id'] ?? 0;
         // Equivalent for the same reason.
+        // owner: @joshdaugherty, review: 2027-06-30
         // @pest-mutate-ignore: DecrementInteger
         $id = is_int($id) ? $id : 0;
 
@@ -113,6 +115,7 @@ class UAMS_Media_Credit
     {
         $atts = shortcode_atts([
             // Equivalent: the id is cast to an integer below, and any text that is not a number casts to 0.
+            // owner: @joshdaugherty, review: 2027-06-30
             // @pest-mutate-ignore: EmptyStringToNotEmpty
             'id' => '',
             'align' => '',
