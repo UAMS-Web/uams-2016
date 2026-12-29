@@ -95,68 +95,55 @@ const SWEEP_ONLY_RULES = [
     ArrayToFirstClassCallableRector::class,
 ];
 
+// One test holds every assertion on rector.php. The profiles load once per process, so only the first test to load them
+// covers the file, and mutation testing runs a mutant only against the tests that covered its line.
 describe('rector.php', function (): void {
-    it('checks the first-party directories and the theme files at the root', function (): void {
+    it('sets the paths, skips, sets, PHP floor and imports of both profiles', function (): void {
         $root = str_replace('\\', '/', dirname(__DIR__, 2));
         $paths = rectorProfiles()['gating']['paths'];
 
+        // The first-party directories and the theme files at the root
         // The value is untyped here (WordPress data or a mixed array), and the code handles it as before.
         // @phpstan-ignore argument.type
         expect(array_slice($paths, 0, 6))->toBe(array_map(static fn (string $dir): string => $root.'/'.$dir, ['inc', 'scripts', 'setup', 'templates', 'tests', 'widgets']))
             ->and($paths)->toContain($root.'/functions.php', $root.'/header.php', $root.'/rector.php');
-    });
 
-    it('skips the vendored and unused code, in both profiles', function (string $profile): void {
-        $root = str_replace('\\', '/', dirname(__DIR__, 2));
-        $skip = rectorProfiles()[$profile]['skip'];
-
+        // The judgment-call rules are held back from the gating profile, and every rule is on in the sweep profile
         // The value is untyped here (WordPress data or a mixed array), and the code handles it as before.
         // @phpstan-ignore argument.type
-        expect(array_slice($skip, 0, 4))->toBe(array_map(static fn (string $path): string => $root.'/'.$path, [
-            'tests/Integration/vendor',
-            'setup/class-tgm-plugin-activation.php',
-            'setup/cuztom',
-            'widgets-unused',
-        ]));
-    })->with(['gating', 'sweep']);
+        expect(array_slice(rectorProfiles()['gating']['skip'], 4))->toBe(SWEEP_ONLY_RULES)
+            // @phpstan-ignore argument.type
+            ->and(array_slice(rectorProfiles()['sweep']['skip'], 4))->toBe([]);
 
-    it('holds back the judgment-call rules from the gating profile', function (): void {
-        // The value is untyped here (WordPress data or a mixed array), and the code handles it as before.
-        // @phpstan-ignore argument.type
-        expect(array_slice(rectorProfiles()['gating']['skip'], 4))->toBe(SWEEP_ONLY_RULES);
+        foreach (rectorProfiles() as $result) {
+            // The vendored and unused code
+            // The value is untyped here (WordPress data or a mixed array), and the code handles it as before.
+            // @phpstan-ignore argument.type
+            expect(array_slice($result['skip'], 0, 4))->toBe(array_map(static fn (string $path): string => $root.'/'.$path, [
+                'tests/Integration/vendor',
+                'setup/class-tgm-plugin-activation.php',
+                'setup/cuztom',
+                'widgets-unused',
+            ]))
+                // The prepared sets, then the PHP sets and polyfills, up to PHP 8.2
+                ->and($result['sets'])->toBe([
+                    'dead-code',
+                    'code-quality',
+                    'coding-style',
+                    'type-declaration',
+                    'privatization',
+                    'early-return',
+                    'php-version-based',
+                    'php-polyfills',
+                ])
+                ->and($result['php'])->toBe(80200)
+                // Class names are imported in code and docblocks, and short classes and unused imports are left to Pint
+                ->and($result['import'])->toBeTrue()
+                ->and($result['docImport'])->toBeTrue()
+                ->and($result['shortImport'])->toBeFalse()
+                ->and($result['removeUnused'])->toBeFalse();
+        }
     });
-
-    it('enables every rule in the sweep profile', function (): void {
-        // The value is untyped here (WordPress data or a mixed array), and the code handles it as before.
-        // @phpstan-ignore argument.type
-        expect(array_slice(rectorProfiles()['sweep']['skip'], 4))->toBe([]);
-    });
-
-    it('enables the prepared sets, then the PHP sets and polyfills', function (string $profile): void {
-        expect(rectorProfiles()[$profile]['sets'])->toBe([
-            'dead-code',
-            'code-quality',
-            'coding-style',
-            'type-declaration',
-            'privatization',
-            'early-return',
-            'php-version-based',
-            'php-polyfills',
-        ]);
-    })->with(['gating', 'sweep']);
-
-    it('pins the PHP floor to 8.2', function (string $profile): void {
-        expect(rectorProfiles()[$profile]['php'])->toBe(80200);
-    })->with(['gating', 'sweep']);
-
-    it('imports class names in code and docblocks, but leaves short classes and unused imports to Pint', function (string $profile): void {
-        $result = rectorProfiles()[$profile];
-
-        expect($result['import'])->toBeTrue()
-            ->and($result['docImport'])->toBeTrue()
-            ->and($result['shortImport'])->toBeFalse()
-            ->and($result['removeUnused'])->toBeFalse();
-    })->with(['gating', 'sweep']);
 });
 
 describe('rector-sweep.php', function (): void {
