@@ -237,6 +237,15 @@ describe('content-page.php', function (): void {
         expect(renderTemplate('content-page.php'))->toContain('page_item"> H{Department of Orthopaedic...} </div>');
     });
 
+    it('cuts the title in the mobile sidebar toggle at 27 characters', function (string $title, string $cut): void {
+        pageContentEnv($title);
+
+        expect(renderTemplate('content-page.php'))->toContain('page_item"> H{'.$cut.'...} </div>');
+    })->with([
+        'a first word of 27 characters' => [str_repeat('a', 27).' b', str_repeat('a', 27)],
+        'a second word that ends at 28' => [str_repeat('a', 20).' '.str_repeat('b', 7), str_repeat('a', 20)],
+    ]);
+
     describe('text_cut', function (): void {
         it('collapses runs of whitespace to one space and trims', function (): void {
             expect(text_cut("  A \t\n  B  ", 27, true))->toBe('A B');

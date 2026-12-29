@@ -88,17 +88,23 @@ describe('UAMS_Settings', function (): void {
 
     it('prints a checkbox that is checked when the option is set', function (string $callback, string $option, string $stored, string $checked): void {
         $asked = [];
+        $echoed = [];
         when('get_option')->alias(static function (string $name) use (&$asked, $stored): string {
             $asked[] = $name;
 
             return $stored;
         });
-        when('checked')->alias(static fn (mixed $checked, mixed $current, bool $echo): string => $checked === $current ? " checked='checked'" : '');
+        when('checked')->alias(static function (mixed $checked, mixed $current, bool $echo) use (&$echoed): string {
+            $echoed[] = $echo;
+
+            return $checked === $current ? " checked='checked'" : '';
+        });
 
         $html = render(fn () => (new UAMS_Settings)->{$callback}());
 
         expect($html)->toBe("<input name='{$option}' type='checkbox' value='1'{$checked} /> (yes if checked)")
-            ->and($asked)->toBe([$option]);
+            ->and($asked)->toBe([$option])
+            ->and($echoed)->toBe([false]);
     })->with(function () {
         foreach ([
             'primary_uams_site_callback' => 'primary_uams_site',
@@ -111,6 +117,14 @@ describe('UAMS_Settings', function (): void {
             yield $option.' off' => [$callback, $option, '', ''];
             yield $option.' other' => [$callback, $option, '2', ''];
         }
+    });
+
+    it('prints an empty tag manager id field when no id is stored', function (): void {
+        when('get_option')->justReturn();
+
+        $html = render(fn () => (new UAMS_Settings)->google_tag_manager_id_callback());
+
+        expect($html)->toBe("<input name='google_tag_manager_id' type='text' size='20' value='A{}' /> (Leave Blank for Default)");
     });
 
     it('prints the tag manager id field', function (): void {

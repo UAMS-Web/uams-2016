@@ -121,6 +121,16 @@ it('enqueues the customizer script in the footer', function (): void {
     ]);
 });
 
+it('adds the scripts a child theme class declares to its own', function (): void {
+    $scripts = new class extends UAMS_Scripts
+    {
+        public $SCRIPTS = ['child' => ['id' => 'child', 'url' => 'u-c']];
+    };
+
+    expect(array_keys($scripts->SCRIPTS))->toBe(['jquery', 'migrate', 'site', 'alert', 'admin', 'child'])
+        ->and($scripts->SCRIPTS['child'])->toBe(['id' => 'child', 'url' => 'u-c']);
+});
+
 it('keeps only the scripts already set when collecting the child theme scripts', function (mixed $scripts, array $expected): void {
     $instance = new UAMS_Scripts;
     // The value is untyped here (WordPress data or a mixed array), and the code handles it as before.

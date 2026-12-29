@@ -219,16 +219,16 @@ describe('enqueue_assets', function (): void {
             ->and($carousel->first_run)->toBeFalse();
     });
 
-    it('leaves the language empty when there is no locale', function (): void {
+    it('leaves the language empty when there is no locale', function (mixed $locale): void {
         stubCarouselAssets();
-        when('get_locale')->justReturn(false);
+        when('get_locale')->justReturn($locale);
 
-        (new UAMS_Carousel)->enqueue_assets();
+        withoutDeprecations(static fn (): string => (new UAMS_Carousel)->enqueue_assets());
 
         // The value is untyped here (WordPress data or a mixed array), and the code handles it as before.
         // @phpstan-ignore offsetAccess.nonOffsetAccessible, offsetAccess.nonOffsetAccessible, offsetAccess.nonOffsetAccessible, offsetAccess.nonOffsetAccessible
         expect($GLOBALS['uams_test_carousel']['localized'][0][2]['lang'])->toBe('');
-    });
+    })->with(['false' => [false], 'null' => [null]]);
 
     it('tells the actions it was the first run only the first time', function (): void {
         stubCarouselAssets();
@@ -328,6 +328,19 @@ describe('add_data_to_images', function (): void {
             'data-medium-file' => 'A{}',
             'data-large-file' => 'A{}',
         ]);
+    });
+
+    it('writes whole sizes, and image meta that is not a list as one', function (): void {
+        when('wp_get_attachment_metadata')->justReturn(['width' => '800.5', 'height' => '600px', 'image_meta' => 'x']);
+        $carousel = new UAMS_Carousel;
+        $carousel->first_run = false;
+
+        // A plain object stands in for the attachment post.
+        // @phpstan-ignore argument.type
+        $attr = $carousel->add_data_to_images([], carouselAttachment());
+
+        expect($attr['data-orig-size'])->toBe('800,600')
+            ->and($attr['data-image-meta'])->toBe('A{["x"]}');
     });
 
     it('leaves the image meta empty when only the location is present', function (): void {

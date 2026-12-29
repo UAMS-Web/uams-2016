@@ -20,6 +20,9 @@ class UAMS_GoogleApps
     {
         $params = shortcode_atts([
             'query' => '',
+            // Any value but 'calendar/embed' renders nothing, so another default acts like an empty one.
+            // owner: @joshdaugherty, review: 2027-06-30
+            // @pest-mutate-ignore: EmptyStringToNotEmpty
             'dir' => '',
             'width' => 620,
             'height' => 500,
@@ -79,12 +82,21 @@ class UAMS_GoogleApps
     public function uams_google_calendar_embed_to_shortcode_callback($match): string
     {
         if (preg_match('/\bwidth=[\'"](\d+)/', $match[0], $width)) {
-            $width = min([(int) $width[1], 630]);
+            $width = min([
+                // The match is all digits: min() compares it as a number, and the cast below makes it an integer.
+                // owner: @joshdaugherty, review: 2027-06-30
+                // @pest-mutate-ignore: RemoveIntegerCast
+                (int) $width[1],
+                630,
+            ]);
         } else {
             $width = 630;
         }
 
         if (preg_match('/\bheight=[\'"](\d+)/', $match[0], $height)) {
+            // The match is all digits, and `%d` prints it as the same integer.
+            // owner: @joshdaugherty, review: 2027-06-30
+            // @pest-mutate-ignore: RemoveIntegerCast
             $height = (int) $height[1];
         } else {
             $height = 500;
@@ -95,6 +107,9 @@ class UAMS_GoogleApps
         return sprintf(
             '[googleapps dir="calendar/embed" query="%s" width="%d" height="%d"]',
             esc_attr($url),
+            // `%d` prints the width as the same integer without the cast.
+            // owner: @joshdaugherty, review: 2027-06-30
+            // @pest-mutate-ignore: RemoveIntegerCast
             (int) $width,
             $height
         );

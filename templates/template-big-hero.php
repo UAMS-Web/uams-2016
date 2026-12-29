@@ -25,10 +25,26 @@ $sidebar = get_post_meta($post_id, 'sidebar', true);
 $breadcrumbs = get_post_meta($post_id, 'breadcrumb', true);
 $has_sidebar = ($sidebar !== 'on');
 
+// The button needs both its text and its switch, and without the field plugin neither has a value: one
+// default changed alone still prints no button.
+// owner: @joshdaugherty, review: 2027-06-30
+// @pest-mutate-ignore: FalseToTrue
 $button = function_exists('get_field') ? get_field('home_image_add_button') : false;
+// As above: the text alone prints no button.
+// owner: @joshdaugherty, review: 2027-06-30
+// @pest-mutate-ignore: EmptyStringToNotEmpty
 $buttontext = function_exists('get_field') ? get_field('home_image_button_text') : '';
+// Read only for the button, which is not printed without the field plugin.
+// owner: @joshdaugherty, review: 2027-06-30
+// @pest-mutate-ignore: FalseToTrue
 $external = function_exists('get_field') ? get_field('home_image_external') : false;
+// Read only for the button, which is not printed without the field plugin.
+// owner: @joshdaugherty, review: 2027-06-30
+// @pest-mutate-ignore: EmptyStringToNotEmpty
 $externalurl = function_exists('get_field') ? get_field('home_image_external_url') : '';
+// Read only for the button, which is not printed without the field plugin.
+// owner: @joshdaugherty, review: 2027-06-30
+// @pest-mutate-ignore: EmptyStringToNotEmpty
 $internalurl = function_exists('get_field') ? get_field('home_image_internal_url') : '';
 // The stubs type this value as possibly false; the call is unchanged.
 // @phpstan-ignore argument.type

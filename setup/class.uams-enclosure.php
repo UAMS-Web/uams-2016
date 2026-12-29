@@ -35,6 +35,9 @@ class UAMS_Enclosure
         printf(
             '<enclosure url="%s" length="%s" type="%s" />',
             esc_url($thumbnail['url']),
+            // The size is an integer already: filesize() of a file that exists, or 0.
+            // owner: @joshdaugherty, review: 2027-06-30
+            // @pest-mutate-ignore: RemoveIntegerCast
             (int) $file_size,
             // The stubs type this value as possibly false; the call is unchanged.
             // @phpstan-ignore argument.type

@@ -65,9 +65,15 @@ describe('UAMS_Media_Caption', function (): void {
         expect($html)->toBe('<div class="wp-caption A{}" style="width: 11px">D{}<p class="wp-caption-text">T</p></div>');
     });
 
+    it('reads the leading number of a width that is not a whole number', function (string $width): void {
+        $html = (new UAMS_Media_Caption)->add_media_credit_to_caption_shortcode_filter('', ['width' => $width, 'caption' => 'T'], 'x');
+
+        expect($html)->toBe('<div class="wp-caption A{}" style="width: 110px">D{x}<p class="wp-caption-text">T</p></div>');
+    })->with(['a fraction' => ['100.5'], 'a unit' => ['100px']]);
+
     it('adds the id and the credit of the attachment', function (): void {
         $asked = [];
-        when('get_post_meta')->alias(static function (int $id, string $key, bool $single) use (&$asked): string {
+        when('get_post_meta')->alias(static function (mixed $id, string $key, bool $single) use (&$asked): string {
             $asked[] = [$id, $key, $single];
 
             return 'Jane <Doe>';

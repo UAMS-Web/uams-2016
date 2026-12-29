@@ -24,6 +24,9 @@ class UAMS_Media_Caption
         $atts = shortcode_atts([
             'id' => '',
             'align' => '',
+            // The width is cast to an integer, and the cast of any text without a leading number is 0, as for ''.
+            // owner: @joshdaugherty, review: 2027-06-30
+            // @pest-mutate-ignore: EmptyStringToNotEmpty
             'width' => '',
             'caption' => '',
         ], $attr, 'caption');

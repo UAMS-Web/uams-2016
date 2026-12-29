@@ -97,6 +97,9 @@ class UAMS_Replace_Media
      */
     public function uams_save_attachment_slug($attachment, $post_data)
     {
+        // The id is only compared with zero before use, so a missing one acts the same as 0 or as -1.
+        // owner: @joshdaugherty, review: 2027-06-30
+        // @pest-mutate-ignore: DecrementInteger
         // The value is untyped here (WordPress data or a mixed array), and the code handles it as before.
         // @phpstan-ignore cast.int, cast.int
         $currentMediaID = isset($attachment['post_ID']) ? (int) $attachment['post_ID'] : (isset($attachment['ID']) ? (int) $attachment['ID'] : 0);

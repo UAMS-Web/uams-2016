@@ -275,7 +275,7 @@ describe('application.php', function (): void {
 
 describe('woocommerce.php', function (): void {
     /**
-     * @param  array<string, array<int, string>>  $meta
+     * @param  array<string, array<int, mixed>>  $meta
      */
     function shopEnv(array $meta = []): void
     {
@@ -315,6 +315,15 @@ describe('woocommerce.php', function (): void {
 
         expect($html)->toContain('class="col-md-12 uams-content"')
             ->and($html)->toContain('<div id="sidebar"></div>');
+    });
+
+    it('reads a setting stored as true as turned on', function (): void {
+        shopEnv(['sidebar' => [true], 'breadcrumb' => [true]]);
+        $html = renderTemplate('woocommerce.php', ['post' => wpPost(['ID' => 7])]);
+
+        expect($html)->toContain('class="col-md-12 uams-content"')
+            ->and($html)->toContain('<div id="sidebar"></div>')
+            ->and($html)->not->toContain('[part:breadcrumbs]');
     });
 
     it('keeps the sidebar for any other sidebar value', function (): void {
