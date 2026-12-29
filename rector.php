@@ -135,7 +135,9 @@ return RectorConfig::configure()
         __DIR__.'/setup/class-tgm-plugin-activation.php',
         __DIR__.'/setup/cuztom',
         __DIR__.'/widgets-unused',
-        ...$neverRules,
+        // Removing this spread changes nothing while the list is empty.
+        // owner: @joshdaugherty, review: 2027-06-30
+        ...$neverRules, // @pest-mutate-ignore: RemoveArrayItem
         ...($isSweepProfile ? [] : $sweepOnlyRules),
     ])
     ->withPreparedSets(
