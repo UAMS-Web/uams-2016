@@ -13,6 +13,8 @@ class UAMS_Sidebar_Menu_Walker extends Walker_Page
      */
     public function start_el(&$output, $page, $depth = 0, $args = [], $current_page = 0): void
     {
+        // Equivalent: the walker passes an integer depth, and str_repeat() converts a numeric string itself.
+        // @pest-mutate-ignore: RemoveIntegerCast
         $indent = $depth ? str_repeat("\t", (int) $depth) : '';
         $args = (array) $args;
 

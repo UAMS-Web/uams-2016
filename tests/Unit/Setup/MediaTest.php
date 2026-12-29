@@ -153,12 +153,12 @@ describe('UAMS_Media_Credit', function (): void {
 
         it('wraps the image with its credit and width', function (): void {
             $asked = [];
-            when('get_post_meta')->alias(static function (int $id, string $key, bool $single) use (&$asked): string {
+            when('get_post_meta')->alias(static function (mixed $id, string $key, bool $single) use (&$asked): string {
                 $asked[] = [$id, $key, $single];
 
                 return 'Jane';
             });
-            when('wp_get_attachment_image_src')->alias(static function (int $id, string $size) use (&$asked): array {
+            when('wp_get_attachment_image_src')->alias(static function (mixed $id, string $size) use (&$asked): array {
                 $asked[] = [$id, $size];
 
                 return ['u', 300, 200];
@@ -172,6 +172,14 @@ describe('UAMS_Media_Credit', function (): void {
             expect($html)->toBe("<dl class='mediacredit alignA{left}' data-credit='A{Jane}' data-align='alignA{left}' data-size='A{medium}' style='width:300px'>\n                <dt class='mediacredit-dt'><img></dt>\n                <dd class='wp-caption-dd'>H{Jane}</dd>\n            </dl>")
                 ->and($asked)->toBe([[5, '_media_credit', true], [5, 'medium']]);
         });
+
+        it('prints a whole number of pixels, with or without a known height', function (array $src): void {
+            when('get_post_meta')->justReturn('Jane');
+            when('wp_get_attachment_image_src')->justReturn($src);
+            when('esc_html')->returnArg();
+
+            expect((new UAMS_Media_Credit)->mediacredit_tinymce_html('<img>', 5, '', 'T', 'left', 'u', 'full'))->toContain("style='width:300px'");
+        })->with(['a fraction' => [['u', 300.5, 200]], 'no height' => [['u', 300]]]);
 
         it('uses a width of zero when the size is unknown', function (mixed $src): void {
             when('get_post_meta')->justReturn('Jane');
@@ -200,6 +208,20 @@ describe('UAMS_Media_Credit', function (): void {
                 ->and($asked)->toBe([[7, '_media_credit', true]]);
         });
 
+        it('adds the credit of the first attachment on the site', function (): void {
+            when('get_post_meta')->justReturn('Jane');
+            when('esc_html')->returnArg();
+
+            expect((new UAMS_Media_Credit)->add_credit_to_block_image('<figure></figure>', ['blockName' => 'core/image', 'attrs' => ['id' => 1]]))
+                ->toContain('Image by Jane');
+        });
+
+        it('returns an empty string for a block another filter emptied to null', function (): void {
+            // Another render_block filter can return null where WordPress documents a string.
+            // @phpstan-ignore argument.type
+            expect((new UAMS_Media_Credit)->add_credit_to_block_image(null, ['blockName' => 'core/paragraph', 'attrs' => []]))->toBe('');
+        });
+
         it('leaves an image that already shows a caption or a credit', function (string $markup): void {
             when('get_post_meta')->justReturn('Jane');
             when('esc_html')->returnArg();
@@ -226,6 +248,7 @@ describe('UAMS_Media_Credit', function (): void {
                 'no block name' => [['attrs' => ['id' => 7]], 'Jane', $figure],
                 'no attributes' => [['blockName' => 'core/image', 'attrs' => null], 'Jane', $figure],
                 'no attachment id' => [['blockName' => 'core/image', 'attrs' => []], 'Jane', $figure],
+                'an id that is not an integer' => [['blockName' => 'core/image', 'attrs' => ['id' => 'x']], 'Jane', $figure],
                 'a zero id' => [['blockName' => 'core/image', 'attrs' => ['id' => 0]], 'Jane', $figure],
                 'no credit' => [['blockName' => 'core/image', 'attrs' => ['id' => 7]], '', $figure],
                 'a credit that is not text' => [['blockName' => 'core/image', 'attrs' => ['id' => 7]], ['x'], $figure],
@@ -264,6 +287,24 @@ describe('UAMS_Media_Credit', function (): void {
                 ->and($GLOBALS['uams_test_media_shortcode'])->toBe(['mediacredit']);
         });
 
+        it('sizes the wrapper in whole pixels, with or without a known height', function (string $id, array $src): void {
+            when('wp_get_attachment_image_src')->justReturn($src);
+            when('esc_html')->returnArg();
+
+            expect((new UAMS_Media_Credit)->mediacredit_html(['id' => $id]))->toContain('style="width:310px"');
+        })->with([
+            'a fraction' => ['8', ['u', 300.5, 200]],
+            'no height' => ['8', ['u', 300]],
+            'the first attachment on the site' => ['1', ['u', 300, 200]],
+        ]);
+
+        it('uses a width of zero when the image has no width', function (): void {
+            when('wp_get_attachment_image_src')->justReturn(['u']);
+            when('esc_html')->returnArg();
+
+            expect((new UAMS_Media_Credit)->mediacredit_html(['id' => '8']))->toContain('style="width:10px"');
+        });
+
         it('uses the full size, no content and a narrow wrapper by default', function (): void {
             $asked = [];
             when('wp_get_attachment_image_src')->alias(static function (int $id, string $size) use (&$asked): bool {
@@ -283,7 +324,7 @@ describe('UAMS_Media_Credit', function (): void {
     describe('image_attachment_fields_to_edit', function (): void {
         it('adds the credit field for an image', function (mixed $post): void {
             $asked = [];
-            when('get_post_meta')->alias(static function (int $id, string $key, bool $single = false) use (&$asked): mixed {
+            when('get_post_meta')->alias(static function (mixed $id, string $key, bool $single = false) use (&$asked): mixed {
                 $asked[] = [$id, $key, $single];
 
                 return $key === '_wp_attachment_context' ? ['other'] : 'Jane';
@@ -316,7 +357,7 @@ describe('UAMS_Media_Credit', function (): void {
             $this->updated = [];
             $updated = &$this->updated;
             when('sanitize_text_field')->alias(static fn (string $text): string => 'T{'.$text.'}');
-            when('update_post_meta')->alias(static function (int $id, string $key, mixed $value) use (&$updated): void {
+            when('update_post_meta')->alias(static function (mixed $id, string $key, mixed $value) use (&$updated): void {
                 $updated[] = [$id, $key, $value];
             });
         });

@@ -271,5 +271,11 @@ describe('content-page.php', function (): void {
             // @phpstan-ignore argument.type
             expect(text_cut(12345))->toBe('12345');
         });
+
+        it('reads a missing text as empty', function (): void {
+            // The title of a post that is gone can arrive as null.
+            // @phpstan-ignore argument.type
+            expect(withoutDeprecations(static fn (): string => text_cut(null)))->toBe('');
+        });
     });
 });

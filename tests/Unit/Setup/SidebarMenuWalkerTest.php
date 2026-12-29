@@ -43,6 +43,28 @@ it('prints a link for a page', function (): void {
     expect(walkPage())->toBe('<li class="A{page_item page-item-4 child-page-existance-tester}"><a href="U{https://site.test/?p=4}">Title</a>');
 });
 
+it('prints a top level page with no arguments and no current page by default', function (): void {
+    when('get_option')->justReturn('4');
+    expectApplied('page_css_class')->once()->with(['page_item', 'page-item-4', 'current_page_parent'], Mockery::type('object'), 0, [], 0);
+    $output = '';
+
+    (new UAMS_Sidebar_Menu_Walker)->start_el($output, wpPost(['ID' => 4, 'post_title' => 'Title']));
+
+    expect($output)->toStartWith('<li class="A{page_item page-item-4 current_page_parent child-page-existance-tester}">');
+});
+
+it('appends the page, indented, to what is already printed', function (int $current, string $expected): void {
+    when('get_post')->justReturn(wpPost(['ID' => 4]));
+    $output = '<ul>';
+
+    (new UAMS_Sidebar_Menu_Walker)->start_el($output, wpPost(['ID' => 4, 'post_title' => 'Title']), 1, [], $current);
+
+    expect($output)->toContain($expected);
+})->with([
+    'the current page' => [4, "<ul>\t<li class=\"A{page_item page-item-4 current_page_item}\"><span>"],
+    'another page' => [0, "<ul>\t<li class=\"A{page_item page-item-4 child-page-existance-tester}\"><a "],
+]);
+
 it('passes the classes and the page through the css class filter', function (): void {
     expectApplied('page_css_class')->once()->with(['page_item', 'page-item-4'], Mockery::type('object'), 2, ['k' => 'v'], 0);
 
@@ -92,6 +114,12 @@ describe('the current page', function (): void {
             ->toBe('<li class="A{page_item page-item-4 current_page_item}"><span>[Title]</span>');
     });
 
+    it('matches the current page when either id is a string', function (int|string $page, int|string $current): void {
+        when('get_post')->justReturn(wpPost(['ID' => 4]));
+
+        expect(walkPage(['ID' => $page], current: $current))->toContain('current_page_item');
+    })->with(['the page id' => ['4', 4], 'the current id' => [4, '4']]);
+
     it('asks for the current page by its id', function (): void {
         $asked = [];
         when('get_post')->alias(static function (mixed $id) use (&$asked): null {
@@ -105,11 +133,11 @@ describe('the current page', function (): void {
         expect($asked)->toBe(['9']);
     });
 
-    it('marks the parent of the current page', function (): void {
+    it('marks the parent of the current page', function (int|string $id): void {
         when('get_post')->justReturn(wpPost(['ID' => 9, 'post_parent' => '4']));
 
-        expect(walkPage(current: 9))->toContain('page-item-4 current_page_parent');
-    });
+        expect(walkPage(['ID' => $id], current: 9))->toContain('page-item-4 current_page_parent');
+    })->with(['an integer id' => [4], 'a string id' => ['4']]);
 
     it('marks the ancestors of the current page', function (mixed $ancestors, bool $marked): void {
         when('get_post')->justReturn(wpPost(['ID' => 9, 'post_parent' => 0, 'ancestors' => $ancestors]));
@@ -137,7 +165,7 @@ describe('the current page', function (): void {
 });
 
 describe('the posts page', function (): void {
-    it('is marked as the parent when there is no current page', function (): void {
+    it('is marked as the parent when there is no current page', function (int|string $id): void {
         $asked = [];
         when('get_option')->alias(static function (string $name) use (&$asked): string {
             $asked[] = $name;
@@ -145,9 +173,9 @@ describe('the posts page', function (): void {
             return '4';
         });
 
-        expect(walkPage())->toContain('page-item-4 current_page_parent')
+        expect(walkPage(['ID' => $id]))->toContain('page-item-4 current_page_parent')
             ->and($asked)->toBe(['page_for_posts']);
-    });
+    })->with(['an integer id' => [4], 'a string id' => ['4']]);
 
     it('is not marked when it is another page or a current page is set', function (int|string $current, string $posts): void {
         when('get_option')->justReturn($posts);

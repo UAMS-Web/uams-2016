@@ -163,7 +163,7 @@ describe('the posts page', function (): void {
     it('prints the posts page title', function (): void {
         crumbEnv(values: [
             'get_queried_object_id' => 9,
-            'get_option' => static fn (string $name): int => $name === 'page_for_posts' ? 9 : 0,
+            'get_option' => static fn (string $name): string => $name === 'page_for_posts' ? '9' : '0',
         ]);
         Functions\expect('get_the_title')->once()->with(9)->andReturn('Blog');
 
@@ -458,6 +458,27 @@ describe('a page', function (): void {
         ]);
 
         expect(get_uams_breadcrumbs())->toBe(trail('<li><a href="U{/p/}" title="A{P10}">H{P10}</a></li>'));
+    });
+
+    it('skips an ancestor that is not a post and carries on with the rest', function (): void {
+        pageEnv(values: [
+            'get_post_ancestors' => [20, 10],
+            'get_post' => static fn (int $id): ?WP_Post => $id === 10 ? null : wpPost(['ID' => $id, 'post_title' => "P{$id}"]),
+            'get_permalink' => '/p/',
+        ]);
+
+        expect(get_uams_breadcrumbs())->toBe(trail(
+            '<li><a href="U{/p/}" title="A{P20}">H{P20}</a></li><li class="current"><span>H{P30}</span></li>'
+        ));
+    });
+
+    it('prints the page on the blog home when that is not the front page', function (): void {
+        pageEnv(['is_home' => true], [
+            'get_post' => wpPost(['ID' => 30, 'post_title' => 'Blog']),
+            'get_permalink' => '/blog/',
+        ]);
+
+        expect(get_uams_breadcrumbs())->toBe(trail('<li class="current"><span>H{Blog}</span></li>'));
     });
 
     it('prints no page trail without a post id', function (): void {

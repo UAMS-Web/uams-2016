@@ -200,6 +200,23 @@ function stubClassExists(array $classes): void
 }
 
 /**
+ * Run code with PHP deprecations thrown as exceptions, and return its result. The suite does not fail on a
+ * deprecation, so a test that a missing value is cast before it reaches a string function needs this.
+ */
+function withoutDeprecations(callable $code): mixed
+{
+    set_error_handler(static function (int $level, string $message): never {
+        throw new ErrorException($message, 0, $level);
+    }, E_DEPRECATED);
+
+    try {
+        return $code();
+    } finally {
+        restore_error_handler();
+    }
+}
+
+/**
  * Run a template function that echoes, and return what it printed.
  */
 function render(callable $template): string

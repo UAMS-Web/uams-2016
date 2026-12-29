@@ -82,7 +82,11 @@ class UAMS_Media_Credit
             return $content;
         }
 
+        // Equivalent: only an id above zero is looked up below, so 0 and -1 both mean no attachment.
+        // @pest-mutate-ignore: DecrementInteger
         $id = $attrs['id'] ?? 0;
+        // Equivalent for the same reason.
+        // @pest-mutate-ignore: DecrementInteger
         $id = is_int($id) ? $id : 0;
 
         $credit = $id > 0 ? get_post_meta($id, '_media_credit', true) : '';
@@ -108,6 +112,8 @@ class UAMS_Media_Credit
     public function mediacredit_html($attrs, $content = null): string
     {
         $atts = shortcode_atts([
+            // Equivalent: the id is cast to an integer below, and any text that is not a number casts to 0.
+            // @pest-mutate-ignore: EmptyStringToNotEmpty
             'id' => '',
             'align' => '',
             'size' => 'full',

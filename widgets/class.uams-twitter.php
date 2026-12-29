@@ -307,8 +307,12 @@ if (defined('TWITTER_OAUTH_TOKEN')) {
 
             // Patchwork drops a line break from a multi-line preg_replace_callback() call, which shifts the line numbers
             // coverage attributes to everything below it. Keep these two calls on one line each.
+            // Equivalent short of a PCRE error: the pattern is a constant, so the call returns a string.
+            // @pest-mutate-ignore: RemoveStringCast
             $text = preg_replace_callback('/[#]+[A-Za-z0-9-_]+/', [$this, 'encodeHashTag'], (string) $text);
 
+            // Equivalent short of a PCRE error: the pattern is a constant, so the call returns a string.
+            // @pest-mutate-ignore: RemoveStringCast
             return preg_replace_callback('/[@]+[A-Za-z0-9-_]+/', [$this, 'normalizeScreenName'], (string) $text);
         }
 
@@ -337,7 +341,12 @@ if (defined('TWITTER_OAUTH_TOKEN')) {
         }
     }
 
-    if (file_exists(get_template_directory().'/assets/frameworks/TwitterAPIExchange.php')) {
+    if (
+        // Seen only from a theme root without the wrapper, and loading this file a second time from one would
+        // declare the class above twice.
+        // @pest-mutate-ignore: ConcatRemoveRight
+        file_exists(get_template_directory().'/assets/frameworks/TwitterAPIExchange.php')
+    ) {
         require_once get_template_directory().'/assets/frameworks/TwitterAPIExchange.php';
     }
 

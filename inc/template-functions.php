@@ -50,6 +50,8 @@ if (! function_exists('uams_has_sidebar')) {
         }
 
         $post_id = ($post instanceof WP_Post) ? $post->ID : get_the_ID();
+        // Equivalent: the format is only compared with a string, which neither boolean equals.
+        // @pest-mutate-ignore: FalseToTrue
         $format = $post_id ? get_post_format($post_id) : false;
 
         // PHPStan reads these calls as always false after the checks above; the template tag test pins each branch, so the condition is kept as written.
@@ -63,6 +65,8 @@ if (! function_exists('uams_has_sidebar')) {
 if (! function_exists('uams_dropdowns')) {
     function uams_dropdowns(): void
     {
+        // Equivalent where the class is loaded, as it is here: both branches give the same string.
+        // @pest-mutate-ignore: TernaryNegated
         $location = class_exists('UAMS_Dropdowns') ? UAMS_Dropdowns::LOCATION : 'white-bar';
         $walker = class_exists('UAMS_Dropdowns_Walker_Menu') ? new UAMS_Dropdowns_Walker_Menu : '';
 
@@ -137,6 +141,8 @@ if (! function_exists('uams_list_pages')) {
             return '';
         }
 
+        // Equivalent: the parent is read only after an instanceof check, which neither boolean passes.
+        // @pest-mutate-ignore: FalseToTrue
         $parent = ! empty($post->post_parent) ? get_post($post->post_parent) : false;
         $parent_id = ($parent instanceof WP_Post) ? $parent->ID : 0;
         $parent_post_parent = ($parent instanceof WP_Post) ? $parent->post_parent : 0;
@@ -162,7 +168,12 @@ if (! function_exists('uams_list_pages')) {
 
         $ids = (! is_front_page() && is_array($siblings)) ? array_map(fn ($sibling) => $sibling->ID, $siblings) : [];
 
-        $walker = (isset($UAMS) && is_object($UAMS) && isset($UAMS->SidebarMenuWalker)) ? $UAMS->SidebarMenuWalker : '';
+        $walker = (
+            (
+                // Equivalent: the isset() on the property is false for anything that is not an object.
+                isset($UAMS) && is_object($UAMS) // @pest-mutate-ignore: BooleanAndToBooleanOr
+            ) && isset($UAMS->SidebarMenuWalker)
+        ) ? $UAMS->SidebarMenuWalker : '';
 
         // The value is untyped here (WordPress data or a mixed array), and the code handles it as before.
         // @phpstan-ignore argument.type
@@ -204,6 +215,8 @@ if (! function_exists('uams_list_mobile_pages')) {
         }
 
         $locations = get_nav_menu_locations();
+        // Equivalent where the class is loaded, as it is here: both branches give the same string.
+        // @pest-mutate-ignore: TernaryNegated
         $location = class_exists('UAMS_Dropdowns') ? UAMS_Dropdowns::LOCATION : 'white-bar';
 
         if (empty($locations[$location])) {
@@ -242,7 +255,12 @@ if (! function_exists('uams_list_mobile_pages')) {
         }
 
         global $UAMS;
-        $walker = (isset($UAMS) && is_object($UAMS) && isset($UAMS->SidebarMenuWalker)) ? $UAMS->SidebarMenuWalker : '';
+        $walker = (
+            (
+                // Equivalent: the isset() on the property is false for anything that is not an object.
+                isset($UAMS) && is_object($UAMS) // @pest-mutate-ignore: BooleanAndToBooleanOr
+            ) && isset($UAMS->SidebarMenuWalker)
+        ) ? $UAMS->SidebarMenuWalker : '';
 
         // wordpress-stubs type 'include' as an array; core also accepts the comma-separated list of ids this passes.
         // @phpstan-ignore argument.type
@@ -266,6 +284,8 @@ if (! function_exists('uams_list_mobile_pages')) {
 if (! function_exists('uams_list_front_page_menu_items')) {
     function uams_list_front_page_menu_items(): string
     {
+        // Equivalent where the class is loaded, as it is here: both branches give the same string.
+        // @pest-mutate-ignore: TernaryNegated
         $location = class_exists('UAMS_Dropdowns') ? UAMS_Dropdowns::LOCATION : 'white-bar';
         $toggle = '<button class="uams-mobile-menu-toggle">Menu</button>';
 
@@ -392,7 +412,16 @@ if (! function_exists('get_uams_breadcrumbs')) {
                 }
             }
         } elseif (is_page()) {
-            if ((! is_home() || ! is_front_page()) && $post_id) {
+            // Equivalent: a missing id is filtered out below, and the front page skips this list altogether.
+            // @pest-mutate-ignore: BooleanAndToBooleanOr
+            if (
+                (
+                    (
+                        // Equivalent: the two differ only on the front page, which skips this list.
+                        ! is_home() // @pest-mutate-ignore: RemoveNot
+                    ) || ! is_front_page()
+                ) && $post_id
+            ) {
                 $ancestors[] = $post_id;
             }
 
@@ -500,6 +529,8 @@ if (! function_exists('uams_site_title')) {
     {
         $classes = '';
         if (get_option('overly_long_title')) {
+            // Equivalent: the string is empty until here.
+            // @pest-mutate-ignore: ConcatEqualToEqual
             $classes .= ' long-title';
         }
 

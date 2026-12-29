@@ -119,8 +119,9 @@ afterEach(function (): void {
     }
 });
 
-it('registers the widget when the file loads', function (): void {
-    expect(loadTwitterWidget())->toBe(['UAMS_Widget_Twitter']);
+it('registers the widget and loads the wrapper from the theme when the file loads', function (): void {
+    expect(loadTwitterWidget())->toBe(['UAMS_Widget_Twitter'])
+        ->and(class_exists('UamsTestTwitterApi', false))->toBeTrue();
 });
 
 it('hands the account settings to the wrapper', function (): void {
@@ -216,6 +217,21 @@ describe('shortcode with a cached feed', function (): void {
             ->and($log->getArrayCopy())->toBe([['get', 'twitter-feed-uams-2']])
             ->and(UamsTestTwitterApi::$calls)->toBe([])
             ->and(shortcodeAttsNames())->toBe(['twitter']);
+    });
+
+    it('reads a cached list that is keyed like an object', function (): void {
+        stubTransients('{"1":{"author":"uams","text":"Hi"}}');
+
+        expect((twitterWidget())->shortcode([]))->toContain('</span></a> Hi </p>');
+    });
+
+    it('asks for five tweets of the UAMS account by default', function (): void {
+        $log = stubTransients('[]');
+        $widget = twitterWidget();
+
+        (new ReflectionMethod($widget, 'getLatestTweets'))->invoke($widget);
+
+        expect($log->getArrayCopy())->toBe([['get', 'twitter-feed-uams-5']]);
     });
 
     it('leaves out the title when there is none', function (): void {
@@ -337,6 +353,13 @@ describe('shortcode with a live feed', function (): void {
         scriptTwitterResponses([[$tweet], []]);
 
         expect((twitterWidget())->shortcode([]))->not->toContain('Retweeted by');
+    });
+
+    it('credits nobody for a retweet that mentions no one', function (): void {
+        stubTransients();
+        scriptTwitterResponses([[apiTweet(['text' => 'RT big news'])]]);
+
+        expect((twitterWidget())->shortcode([]))->toContain('alt="A{}"');
     });
 
     it('treats a tweet that merely contains RT later as an original', function (): void {
