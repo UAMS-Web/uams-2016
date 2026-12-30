@@ -70,7 +70,7 @@ describe('the pasted iframe', function (): void {
 
     it('returns content that is empty or not a string unchanged', function (mixed $content): void {
         expect((new UAMS_GoogleApps)->uams_google_calendar_embed_to_shortcode($content))->toBe($content);
-    })->with(['empty' => [''], 'null' => [null], 'array' => [['x']]]);
+    })->with(['empty' => [''], 'null' => [null], 'array' => [['<iframe src="'.$src.'"></iframe>']]]);
 
     it('returns content without an iframe or calendar link unchanged', function (): void {
         expect((new UAMS_GoogleApps)->uams_google_calendar_embed_to_shortcode('<p>Plain text</p>'))->toBe('<p>Plain text</p>');

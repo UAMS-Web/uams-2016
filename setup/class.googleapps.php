@@ -54,11 +54,11 @@ class UAMS_GoogleApps
      * Only an iframe whose path is `calendar/embed` is converted; any other embed is left as it is.
      *
      * @param  mixed  $content  The content to filter.
-     * @return mixed The filtered content, or the input when it is empty or not a string.
+     * @return mixed The filtered content, or the input when it is not a string.
      */
     public function uams_google_calendar_embed_to_shortcode($content)
     {
-        if (empty($content) || ! is_string($content)) {
+        if (! is_string($content)) {
             return $content;
         }
 
