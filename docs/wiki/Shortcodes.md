@@ -125,7 +125,7 @@ Shows a menu built under *Appearance*, *Menus*. It wraps `wp_nav_menu()`, and it
 
 ## Google Calendar (googleapps)
 
-Embeds a Google Calendar with the `[googleapps]` shortcode. **For a user who may not post unfiltered HTML, pasting the embed code Google Calendar gives into the editor converts it to this shortcode** when the post is saved, with the width capped at 630. The conversion runs only where WordPress filters the content (authors and contributors, and on a multisite network everyone but super admins); an administrator or editor on a single site keeps the pasted iframe.
+Embeds a Google Calendar with the `[googleapps]` shortcode. **For a user who may not post unfiltered HTML, pasting the embed code Google Calendar gives into the editor converts it to this shortcode** when the post is saved, with the width capped at 630. **Only a calendar embed is converted**, one whose address has the path `/calendar/embed`; the embed code of a Google Map, a published Google document or any other Google page is left as it is, and WordPress handles it like any other iframe from that user. The conversion runs only where WordPress filters the content (authors and contributors, and on a multisite network everyone but super admins); an administrator or editor on a single site keeps the pasted iframe.
 
 | Attribute | Default | Effect |
 | --- | --- | --- |

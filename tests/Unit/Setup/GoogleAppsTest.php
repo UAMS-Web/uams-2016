@@ -104,18 +104,53 @@ describe('the pasted iframe', function (): void {
             ->toBe('[googleapps dir="calendar/embed" query="A{src=abc&ctz=UTC}" width="630" height="450"]tail');
     });
 
-    it('turns a calendar on a country domain into the shortcode', function (): void {
-        $content = '<iframe src="https://www.google.co.uk/calendar/embed?src=abc" width="500" height="350"></iframe>';
+    it('turns a calendar on any Google host into the shortcode', function (string $host, string $open, string $close): void {
+        $content = $open.'iframe src="https://'.$host.'/calendar/embed?src=abc" width="800" height="350"'.$close.$open.'/iframe'.$close;
 
         expect((new UAMS_GoogleApps)->uams_google_calendar_embed_to_shortcode($content))
-            ->toBe('[googleapps dir="calendar/embed" query="A{src=abc}" width="500" height="350"]');
-    });
+            ->toBe('[googleapps dir="calendar/embed" query="A{src=abc}" width="630" height="350"]');
+    })->with([
+        'calendar host' => 'calendar.google.com',
+        'www host' => 'www.google.com',
+        'country domain' => 'www.google.co.uk',
+    ])->with([
+        'plain' => ['<', '>'],
+        'escaped' => ['&lt;', '&gt;'],
+    ]);
 
-    it('leaves an escaped iframe of another Google app', function (): void {
-        $content = '&lt;iframe src="https://www.google.com/maps/embed?pb=1"&gt;&lt;/iframe&gt;';
+    it('leaves an iframe of another Google app', function (string $src, string $open, string $close): void {
+        $iframe = $open.'iframe src="'.$src.'" width="600" height="450"'.$close.$open.'/iframe'.$close;
+        $calendar = $open.'iframe src="https://calendar.google.com/calendar/embed?src=abc" width="500" height="350"'.$close.$open.'/iframe'.$close;
+        $apps = new UAMS_GoogleApps;
 
-        expect((new UAMS_GoogleApps)->uams_google_calendar_embed_to_shortcode($content))->toBe($content);
-    });
+        // Alone, and with a calendar after it, which must be the only one of the two that is converted
+        expect($apps->uams_google_calendar_embed_to_shortcode($iframe))->toBe($iframe)
+            ->and($apps->uams_google_calendar_embed_to_shortcode($iframe.$calendar))
+            ->toBe($iframe.'[googleapps dir="calendar/embed" query="A{src=abc}" width="500" height="350"]');
+    })->with([
+        'map' => 'https://www.google.com/maps/embed?pb=1m18',
+        'document' => 'https://docs.google.com/document/d/x/pub?embedded=true',
+        'address that names a calendar in its query' => 'https://www.google.com/maps/embed?q=/calendar/embed?src=abc',
+    ])->with([
+        'plain' => ['<', '>'],
+        'escaped' => ['&lt;', '&gt;'],
+    ]);
+
+    it('keeps the content when a match reaches a PCRE limit', function (string $content): void {
+        $limit = ini_set('pcre.backtrack_limit', '1');
+
+        try {
+            $result = (new UAMS_GoogleApps)->uams_google_calendar_embed_to_shortcode($content);
+        } finally {
+            ini_set('pcre.backtrack_limit', (string) $limit);
+        }
+
+        // Without the limit this calendar becomes the shortcode, so unchanged content shows it was reached
+        expect($result)->toBe($content);
+    })->with([
+        'plain' => ['<iframe width="500" src="https://calendar.google.com/calendar/embed?src=abc"></iframe>'],
+        'escaped' => ['&lt;iframe width="500" src="https://calendar.google.com/calendar/embed?src=abc"&gt;&lt;/iframe&gt;'],
+    ]);
 
     it('leaves an iframe that is not a Google embed', function (): void {
         $content = '<iframe src="https://example.com/x?y=1"></iframe>';
