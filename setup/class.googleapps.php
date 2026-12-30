@@ -51,26 +51,25 @@ class UAMS_GoogleApps
     /**
      * Convert Google calendar iframes in the content to shortcodes.
      *
+     * Only an iframe whose path is `calendar/embed` is converted; any other embed is left as it is.
+     *
      * @param  mixed  $content  The content to filter.
-     * @return mixed The filtered content, or the input when it is empty or not a string.
+     * @return mixed The filtered content, or the input when it is not a string.
      */
     public function uams_google_calendar_embed_to_shortcode($content)
     {
-        if (empty($content) || ! is_string($content)) {
+        if (! is_string($content)) {
             return $content;
         }
 
-        if (! str_contains($content, '<iframe ') && ! str_contains($content, 'google.com/calendar')) {
-            return $content;
-        }
-
-        // The value is untyped here (WordPress data or a mixed array), and the code handles it as before.
+        // The address is matched inside its own quotes, so a match cannot run on into a later iframe.
+        // A match returns null when it reaches a PCRE limit, on very long text: the content is then kept as it is.
+        // The callback documents the matches as a list of strings; these patterns name no group, so they are one.
         // @phpstan-ignore argument.type
-        $content = preg_replace_callback('#&lt;iframe\s[^&]*?(?:&(?!gt;)[^&]*?)*?src="https?://.*?\.google\.(.*?)/(.*?)\?(.+?)"[^&]*?(?:&(?!gt;)[^&]*?)*?&gt;\s*&lt;/iframe&gt;\s*(?:&lt;br\s*/?&gt;)?\s*#i', [$this, 'uams_google_calendar_embed_to_shortcode_callback'], $content);
+        $content = preg_replace_callback('#&lt;iframe\s[^&]*?(?:&(?!gt;)[^&]*?)*?src="https?://[^"/]*\.google\.[^"/]*/calendar/embed\?([^"]+)"[^&]*?(?:&(?!gt;)[^&]*?)*?&gt;\s*&lt;/iframe&gt;\s*(?:&lt;br\s*/?&gt;)?\s*#i', [$this, 'uams_google_calendar_embed_to_shortcode_callback'], $content) ?? $content;
 
-        // preg_replace() returns null only on a regex error, and this pattern is a constant.
-        // @phpstan-ignore argument.type, argument.type
-        return preg_replace_callback('!\<iframe\s[^>]*?src="https?://.*?\.google\.(.*?)/(.*?)\?(.+?)"[^>]*?\>\s*\</iframe\>\s*!i', [$this, 'uams_google_calendar_embed_to_shortcode_callback'], $content);
+        // @phpstan-ignore argument.type
+        return preg_replace_callback('!\<iframe\s[^>]*?src="https?://[^"/]*\.google\.[^"/]*/calendar/embed\?([^"]+)"[^>]*?\>\s*\</iframe\>\s*!i', [$this, 'uams_google_calendar_embed_to_shortcode_callback'], $content) ?? $content;
     }
 
     /**
@@ -102,7 +101,7 @@ class UAMS_GoogleApps
             $height = 500;
         }
 
-        $url = $match[3] ?? '';
+        $url = $match[1] ?? '';
 
         return sprintf(
             '[googleapps dir="calendar/embed" query="%s" width="%d" height="%d"]',
