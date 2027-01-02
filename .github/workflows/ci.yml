@@ -10,6 +10,10 @@ name: CI
 #
 # Kept as jobs of its own, beside the call:
 # - `build` installs the Node packages from package-lock.json and runs the Grunt build.
+# - `integration` runs the WordPress Integration suite (`composer test:integration`) on Linux:
+#   the shared `wordpress-integration` action starts a database container, downloads WordPress and
+#   installs the suite's own Composer setup. The chain's `integration` input is not used, because
+#   it also runs a floor leg from `tests/IntegrationFloor`, which this repository does not carry.
 #
 # Inputs to the call:
 # - `linux-only: true`: every shared job runs on ubuntu-latest. The annotation check reports a
@@ -123,10 +127,30 @@ jobs:
       # The default task: jshint, concat, uglify, notify, less. A failing task fails the job.
       - run: npx grunt
 
+  integration:
+    name: WordPress integration
+    # Legs: Linux only. The shared action starts the database as a Docker container, which the Windows and macOS runners do not offer; the suite's result does not depend on the platform.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      # PHP and Composer only: the Integration suite has its own Composer setup, installed by the action below.
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+
+      # Starts the database, downloads the WordPress the suite's wp-phpunit names, installs tests/Integration and exports the WP_TESTS_* variables.
+      - uses: UAMS-Web/uams-ci-workflows/.github/actions/wordpress-integration@v0.41.0
+
+      - run: composer test:integration
+
   # The one check a ruleset requires from this workflow. Keep `needs:` listing every other job in the file.
   ci:
     name: CI
-    needs: [checks, decision-log, build]
+    needs: [checks, decision-log, build, integration]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
