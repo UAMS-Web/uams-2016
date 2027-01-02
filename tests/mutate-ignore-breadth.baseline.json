@@ -113,6 +113,24 @@
             "marker": "public static $types = ['playlist', 'single']; // @pest-mutate-ignore: RemoveArrayItem",
             "finding": "removes MORE than one mutant of a named mutator",
             "detail": "RemoveArrayItem=2"
+        },
+        {
+            "path": "widgets/class.uams-rss.php",
+            "marker": "// @pest-mutate-ignore: RemoveArrayItem,IncrementInteger,DecrementInteger,TrueToFalse,FalseToTrue,EmptyStringToNotEmpty",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "RemoveArrayItem=8, IncrementInteger=1, DecrementInteger=1, TrueToFalse=4, FalseToTrue=0, EmptyStringToNotEmpty=3"
+        },
+        {
+            "path": "widgets/class.uams-rss.php",
+            "marker": "// @pest-mutate-ignore: RemoveArrayItem,IncrementInteger,DecrementInteger,TrueToFalse,FalseToTrue,EmptyStringToNotEmpty",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "RemoveArrayItem=11, IncrementInteger=2, DecrementInteger=2, TrueToFalse=3, FalseToTrue=2, EmptyStringToNotEmpty=0"
+        },
+        {
+            "path": "widgets/class.uams-twitter.php",
+            "marker": "// @pest-mutate-ignore: RemoveArrayItem",
+            "finding": "removes MORE than one mutant of a named mutator",
+            "detail": "RemoveArrayItem=4"
         }
     ]
 }
