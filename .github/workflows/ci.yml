@@ -3,28 +3,33 @@ name: CI
 # Calls the shared reusable workflow (`.claude/skills/code-quality/templates/ci-reusable.yml` in
 # UAMS-Web/uams-claude-skills, published as UAMS-Web/uams-ci-workflows) for the repository-wide
 # checks: composer validate, synced files and workflow copies, no-emoji, no-em-dashes, aggregate-needs, Pint,
-# Rector, PHPStan, the `@pest-mutate-ignore` annotation check, and mutation testing. This
-# repository is public, so Actions minutes are free and no job is gated on RUN_REMOTE_CI.
+# Rector, PHPStan, the `@pest-mutate-ignore` annotation check, mutation testing, the floor lint
+# (PHP 8.2, the supported floor), the Unit suite on three operating systems, and the download
+# archive check. This repository is public, so Actions minutes are free and no job is gated on
+# RUN_REMOTE_CI.
 #
 # Kept as jobs of its own, beside the call:
-# - `lint-floor` parses every shipped PHP file under PHP 8.2, the supported floor.
 # - `build` installs the Node packages from package-lock.json and runs the Grunt build.
-# - `pest` runs the Unit suite on three operating systems. The shared `pest` job runs `composer
-#   test`, which includes the Integration suite, and that needs WordPress and a test database
-#   this workflow does not provide, so the call passes `pest: false`.
+# - `integration` runs the WordPress Integration suite (`composer test:integration`) on Linux:
+#   the shared `wordpress-integration` action starts a database container, downloads WordPress and
+#   installs the suite's own Composer setup. The chain's `integration` input is not used, because
+#   it also runs a floor leg from `tests/IntegrationFloor`, which this repository does not carry.
 #
 # Inputs to the call:
 # - `linux-only: true`: every shared job runs on ubuntu-latest. The annotation check reports a
 #   trailing `@pest-mutate-ignore` marker where PHP_EOL is CRLF and the files are LF (a Windows
 #   runner under `eol=lf`), and mutation scores are taken on Linux only
-#   (UAMS-Web/uams-ci-workflows#13). The suite itself still runs on all three systems in `pest`.
+#   (UAMS-Web/uams-ci-workflows#13). The Unit suite still runs on all three systems: `pest` is
+#   named in `all-platform-jobs`.
+# - `pest-command: composer test:unit` runs the Unit suite only. The chain's default, `composer
+#   test`, includes the Integration suite, which needs WordPress and a test database.
 # - `mutate-paths` names the files the #102 coverage slices have brought to the Full coverage
 #   bar. Extend it, and the `mutate` script in composer.json, as each slice lands. A pull request
 #   mutates only the changed files among them; a manual run (Actions > CI > Run workflow)
 #   mutates all of them (`composer mutate`).
-# - `mutate-ignore-paths` names the directories the annotation check scans. The script reads
-#   directories only, so a marker in a root-level file (`functions.php`, `header.php`) is not
-#   checked, and `.` would walk into `vendor/`.
+# - `mutate-ignore-paths` names the directories and files the annotation check scans: the
+#   directories that hold markers and `*.php`, which the job's shell expands to the root-level PHP
+#   files. `.` would walk into `vendor/`.
 #
 # The shared workflow is pinned to a tag (v0.41.0), so it takes a change when this file does.
 #
@@ -36,7 +41,7 @@ name: CI
 #
 # The shared setup (PHP, the Composer cache, the locked install) lives in
 # `.github/actions/setup/action.yml`. Its PHP is 8.4, the development PHP pinned in
-# `config.platform.php`; the supported floor (8.2) is checked by `lint-floor`.
+# `config.platform.php`; the supported floor (8.2) is checked by the chain's floor lint.
 #
 # This theme uses a single-branch flow: an issue branch opens one pull request to `master`.
 # The workflow runs for every pull request, and for a push to `master`.
@@ -69,28 +74,19 @@ jobs:
     uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.41.0
     with:
       linux-only: true
-      pest: false
+      # The Unit suite on all three systems: paths, command-line length, BSD tools and
+      # case-insensitive file systems differ, and this is the code that ships to them.
+      all-platform-jobs: pest
+      pest: true
+      pest-command: composer test:unit
+      floor-lint: true
+      download-archive: true
+      # `docs/` is runtime code: setup/class.uams.php requires docs/class.uams-documentation.php.
+      download-archive-command: node .claude/skills/download-archive-check/check-download-archive.mjs --allow docs
       mutate-paths: '*.php templates inc scripts setup/class.uams-acf.php setup/class.uams-basic-custom-post.php setup/class.uams-carousel.php setup/class.uams-homeslider-meta-box.php setup/class.uams-iframes.php setup/class.uams-media-caption.php setup/class.uams-media-credit.php setup/class.uams-oembeds.php setup/class.uams-page-attributes-meta-box.php setup/class.uams-quicklinks.php setup/class.uams-replace-media.php setup/class.uams-scripts.php setup/class.uams-settings.php setup/class.uams-sidebar-menu-walker.php setup/class.uams-plugins.php setup/class.uams-styles.php setup/class.users.php setup/class.dropdowns_walker.php setup/class.filters.php setup/class.googleapps.php setup/class.images.php setup/class.install.php setup/class.mimes.php setup/class.squish_bugs.php setup/class.uams-tinymce.php setup/custom-post-types.php setup/class.uams.php setup/class.uams-dropdowns.php setup/class.uams-enclosure.php setup/class.uams-shortcodes.php setup/class.*-shortcode.php widgets/class.uams-sidebar.php widgets/class.uams-intro.php widgets/class.uams-social.php widgets/class.uams-campus-map.php widgets/class.uams-contact.php widgets/class.uams-blogroll.php widgets/class.uams-cards.php widgets/class.uams-recent-posts.php widgets/class.uams-rss.php widgets/class.uams-twitter.php widgets/class.uams-widget-visibility.php'
-      mutate-ignore-paths: 'inc scripts setup templates tests'
+      mutate-ignore-paths: 'inc scripts setup templates tests widgets *.php'
       # One job timed out on the full pass (7,837 mutants, #266).
       mutate-shards: 10
-
-  lint-floor:
-    name: Floor lint (PHP 8.2)
-    # Legs: Linux only. It parses PHP source with the PHP it runs under; the result does not depend on the platform.
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-
-      # The supported floor, with no Composer install: the script is self-contained.
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.2'
-          coverage: none
-
-      # Fails, naming the file and line, when a shipped PHP file uses syntax PHP 8.2 cannot parse.
-      - run: php scripts/lint-floor.php
 
   decision-log:
     name: Decision log order
@@ -131,27 +127,30 @@ jobs:
       # The default task: jshint, concat, uglify, notify, less. A failing task fails the job.
       - run: npx grunt
 
-  pest:
-    name: Pest (${{ matrix.os }})
-    # Legs: all three. The suite is what runs on the platforms the code ships to: paths, command-line length, BSD tools, case-insensitive file systems.
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    timeout-minutes: 20
+  integration:
+    name: WordPress integration
+    # Legs: Linux only. The shared action starts the database as a Docker container, which the Windows and macOS runners do not offer; the suite's result does not depend on the platform.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
 
-      # The Unit suite only: the Integration suite needs WordPress and a test database, which
-      # this workflow does not provide.
-      - run: composer test:unit
+      # PHP and Composer only: the Integration suite has its own Composer setup, installed by the action below.
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+
+      # Starts the database, downloads the WordPress the suite's wp-phpunit names, installs tests/Integration and exports the WP_TESTS_* variables.
+      - uses: UAMS-Web/uams-ci-workflows/.github/actions/wordpress-integration@v0.41.0
+
+      - run: composer test:integration
 
   # The one check a ruleset requires from this workflow. Keep `needs:` listing every other job in the file.
   ci:
     name: CI
-    needs: [checks, lint-floor, decision-log, build, pest]
+    needs: [checks, decision-log, build, integration]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

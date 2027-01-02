@@ -66,3 +66,15 @@ Every entry heading is `## YYYY-MM-DD`, a space, and a short title. Leave exactl
 **Rejected.** Keeping all three inside (530 more findings to fix or annotate, in code maintained elsewhere); excluding all three (Cuztom's 59 errors, in code the theme maintains, would go unreported).
 
 **Companion.** #255 holds the decision and the measurements behind it are on #248. The builds are #257 (Cuztom) and #256 (the ruleset and its exclusions); the ACF Pro question is #258.
+
+## 2026-12-25 Stop bundling ACF Pro (#258)
+
+**Decision.** The theme stops shipping `_includes/acf-pro/` and loads ACF only from an active plugin. On a site with no ACF plugin active the theme shows an administrator notice naming what is missing, instead of failing silently. ACF Pro is installed as a plugin on every site that runs the theme before the theme change merges.
+
+**Why.** The plugin updates through ACF's own updater, which the 2021 bundled copy (`5.9.9`) never did. The 146 third-party files leave the public repository, which also ends the redistribution question. The theme registers two `repeater` fields, a type only ACF Pro has, so the free plugin is not a substitute. On the 2026-12-25 reading, 11 of 292 read sites run the theme, all on the bundled copy and none with an ACF plugin active.
+
+**Rejected.** Updating the bundled copy (keeps the maintenance burden and the redistribution question); keeping `5.9.9` (stale and unpatched).
+
+**Residual.** Six accounts, must-use plugins and ACF loaded through another theme were not read, so the site count may rise. ACF Pro license keys are a purchase and credential matter for the repository owner.
+
+**Companion.** #258 holds the decision and the measurements. The builds are #265 (this repository: remove the bundle, add the notice, update the `Shortcodes` wiki page) and UAMS-Web/uams-operations#360 (install the plugin on each site first; no `uams-2016` wiki page changes).
